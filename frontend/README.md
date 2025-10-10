@@ -2,6 +2,16 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-
 
 ## Getting Started
 
+Install Dependencies
+
+install node.js- https://nodejs.org/en/download
+than
+
+```bash
+cd frontend
+npm install
+
+```
 First, run the development server:
 
 ```bash
