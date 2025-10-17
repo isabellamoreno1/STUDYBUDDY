@@ -8,8 +8,11 @@ install node.js- https://nodejs.org/en/download
 than
 
 ```bash
+
 cd frontend
 npm install
+
+
 
 ```
 First, run the development server:
