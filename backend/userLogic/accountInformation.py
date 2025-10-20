@@ -1,4 +1,5 @@
-import uuid
+from dataclasses import dataclass, field
+from passlib.hash import bcrypt
 
 class User():
     id: int
@@ -8,17 +9,42 @@ class User():
     password_hash: str = field(repr = False, default = "")
     # ASK: want to add link the the quiz they took
 
-
-    # To prevent duplicates or logic errors, make all lowercase
-    def normalize_emal(email: str) -> str:
-        return (email or "").strip().lower()
+    @staticmethod
+    def hashPass(password:str) -> bool:
+        if not password or len(password) < 8:
+            raise ValueError("password must be at least 8 characters")
+        return bcrypt.hash(password)
     
+    # To prevent duplicates or logic errors, make all lowercase
+    @staticmethod
+    def normalize_email(email: str) -> str:
+        return (email or "").strip().lower()
+
+
     # Create the actual user in the DB
     @classmethod
-    def createUser(*,
-                   firstName: str, 
-                   lastName: str,  
-                   email:str, 
-                   password_hash: str) -> "User":
-        # Want to return cls(the attributes) because it's a class method
-    
+    def createUser( cls,
+                   user_collection,
+                    *,
+                    firstName: str, 
+                    lastName: str,  
+                    email:str, 
+                    password_hash: str) -> dict:
+        
+
+        if not firstName or not lastName:
+            raise ValueError("firstName and lastName are required")
+        if not email:
+            raise ValueError("email is required")
+        
+        doc = {
+            "firstName": firstName.strip(),
+            "lastName": lastName.strip(),
+            "email": cls.normalize_email(email),
+            "password_has": cls.hashPass(password_hash)
+        }
+
+        result = user_collection.insert_one(doc)
+        doc["_id"] = result.inserted_id
+
+        return doc

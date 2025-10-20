@@ -1,24 +1,24 @@
 
 import os
 import sys
-import fastapi
-from flask import Flask
+from flask import Flask, request, jsonify
 from userLogic.accountInformation import User
-import pymongo
+from pymongo.errors import DuplicateKeyError
 from pymongo import MongoClient
 
+
 # MongoDB 
-myclient = pymongo.MongoClient("mongodb://localhost:27017/")
+myclient = MongoClient("mongodb://localhost:27017/")
 
 mydb = myclient["gwcProject"]
 
-collection = mydb["users"]
+users_collection = mydb["users"]
 
 
 # ASK: have to extend from the frontend file to link into the backend
 
 app = Flask(__name__)
-app = fastapi()
+
 
 #Home page
 @app.route("/home")
@@ -32,19 +32,28 @@ def signUp_Button():
 
 @app.post("/signup")
 def signUp():
-    # Get first name of the user
-    # Get last name of the user 
-    # Get password of the user 
+
+    data = request.get_json(force=True) or {}
+    
+    # Get info of the user
+    try:
+        user = User.createUser(
+            users_collection,
+            firstName=data["firstName"],
+            lastName=data["lastName"],
+            email=data["email"],
+            password_hash=data["password"],
+        )
+        user.pop("password_hash", None)
+        user["id"] = str(user.pop("_id"))
+        return jsonify(user), 201
 
 
-    #error checking,
-        # if the email already exists, prompt to login
-        # if no first name 
-        # if no last name
-        # if password does not have a certain length
+#error checking,
+    # if the email already exists, prompt to login
+    except DuplicateKeyError:
+        return jsonify({"error": "Email already exists!"}, 400)
 
-        
-    return "<p>Sign up Page</p>"
 
 if __name__ == '__main__':
     app.run(debug= True)
