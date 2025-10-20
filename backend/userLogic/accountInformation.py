@@ -23,7 +23,7 @@ class User():
 
     # Create the actual user in the DB
     @classmethod
-    def createUser( cls,
+    def createUser(cls,
                    user_collection,
                     *,
                     firstName: str, 
@@ -37,6 +37,7 @@ class User():
         if not email:
             raise ValueError("email is required")
         
+        # Implementing it into a document for the DB
         doc = {
             "firstName": firstName.strip(),
             "lastName": lastName.strip(),

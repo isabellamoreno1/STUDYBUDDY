@@ -33,10 +33,12 @@ def signUp_Button():
 @app.post("/signup")
 def signUp():
 
+    # Getting the data from the Frontend
     data = request.get_json(force=True) or {}
     
     # Get info of the user
     try:
+
         user = User.createUser(
             users_collection,
             firstName=data["firstName"],
@@ -44,6 +46,7 @@ def signUp():
             email=data["email"],
             password_hash=data["password"],
         )
+        # Dont want to return the password or Id
         user.pop("password_hash", None)
         user["id"] = str(user.pop("_id"))
         return jsonify(user), 201
