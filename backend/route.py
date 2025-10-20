@@ -58,6 +58,46 @@ def signUp():
         return jsonify({"error": "Email already exists!"}, 400)
 
 
+@app.get("/login")
+def login_page():
+    return "<p>Login Form.</p>" # Displayed by React
+    
+@app.post("/login")
+def login():
+    # Get JSON data from React frontend (as a dictionary)
+    data = request.get_json(force = True) or {}
+
+    # Extract email and password from the data
+    email = data.get("email") # If "email" is missing it will return none
+    password = data.get("password")
+
+    if not email or not password:
+        # Jsonify turns the python language into something the frontend will understand
+        return jsonify({"error": "Email and password are required."}), 400
+
+    # Finds user in data base (MongoDB)
+    user = users_collection.find_one({"email" : email})
+
+    # Email not found
+    if not user:
+        return jsonify({"error": "This email was not found. Please sign up first."}), 400
+    
+    # Wrong password
+    if user["password_hash"] != password:
+        return jsonify({"error": "Wrong password. Please try again."}), 400
+    
+    # Login successful
+    # Return user info so that the frontend (React) can personalized the UI, and store user data in local Storage to avoid making extra requests to backend for basic user info
+    return jsonify({"message": f"Login successful! Welcome back, {user["firstName"]}!",
+                    "user": {
+                        "firstName": user["firstName"],
+                        "lastName": user["lastName"],
+                        "email": user["email"],
+                        "id": str(user["_id"])
+                        }
+                    }), 200
+
+
 if __name__ == '__main__':
     app.run(debug= True)
 
