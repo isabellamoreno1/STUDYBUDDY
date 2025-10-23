@@ -6,6 +6,8 @@ class User():
     firstName: str
     lastName: str
     email: str
+    major:str
+    horo_sign: str
     password_hash: str = field(repr = False, default = "")
     # ASK: want to add link the the quiz they took
 
@@ -28,7 +30,9 @@ class User():
                     *,
                     firstName: str, 
                     lastName: str,  
-                    email:str, 
+                    email:str,
+                    major: str,
+                    horo_sign: str, 
                     password_hash: str) -> dict:
         
 
@@ -42,6 +46,8 @@ class User():
             "firstName": firstName.strip(),
             "lastName": lastName.strip(),
             "email": cls.normalize_email(email),
+            "major": major.strip(),
+            "horo_sign": horo_sign.strip(),
             "password_has": cls.hashPass(password_hash)
         }
 

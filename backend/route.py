@@ -44,6 +44,8 @@ def signUp():
             firstName=data["firstName"],
             lastName=data["lastName"],
             email=data["email"],
+            major=data["major"],
+            horo_sign=data["horo_sign"]
             password_hash=data["password"],
         )
         # Dont want to return the password or Id
