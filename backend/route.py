@@ -5,6 +5,8 @@ from flask import Flask, request, jsonify
 from userLogic.acct_info import User
 from pymongo.errors import DuplicateKeyError
 from pymongo import MongoClient
+from flask_jwt_extended import create_access_token
+from bson import ObjectId
 """
 Hardcoding Database Address in Python risks:
 
@@ -52,6 +54,11 @@ def signUp():
     # Getting the data from the Frontend
     data = request.get_json(force=True) or {}
     
+    # Verify they are signing up with a ucf email
+    email = data.get("email")
+    if not email or not email.lower().endswith("@ucf.edu"):
+        return jsonify({"error": "You must use a UCF email to sign up."}), 400
+    
     # Get info of the user
     try:
 
@@ -75,7 +82,7 @@ def signUp():
     except DuplicateKeyError:
         return jsonify({"error": "Email already exists!"}, 400)
 
-
+# Log in
 @app.get("/login")
 def login_page():
     return "<p>Login Form.</p>" # Displayed by React
@@ -92,6 +99,10 @@ def login():
     if not email or not password:
         # Jsonify turns the python language into something the frontend will understand
         return jsonify({"error": "Email and password are required."}), 400
+    
+    # Verify they are login in with a ucf email
+    if not email.lower().endswith("@ucf.edu"):
+        return jsonify({"error": "Please use your UCF email to log in."}), 400
 
     # Finds user in data base (MongoDB)
     user = users_collection.find_one({"email" : email})
@@ -101,12 +112,16 @@ def login():
         return jsonify({"error": "This email was not found. Please sign up first."}), 400
     
     # Wrong password
-    if user["password_hash"] != password:
+    if not User.verify_password(password, user["password_hash"]):
         return jsonify({"error": "Wrong password. Please try again."}), 400
+        
+    # Generate JWT token for frontend to use to authenticate the user in future requests
+    access_token = create_access_token(identity = str(user["_id"]))
     
     # Login successful
     # Return user info so that the frontend (React) can personalized the UI, and store user data in local Storage to avoid making extra requests to backend for basic user info
     return jsonify({"message": f"Login successful! Welcome back, {user['firstName']}!",
+                    "token": access_token,
                     "user": {
                         "firstName": user["firstName"],
                         "lastName": user["lastName"],
