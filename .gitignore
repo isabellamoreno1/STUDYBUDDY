@@ -1,0 +1,8 @@
+# ignore virtual environment
+venv/
+
+# ignore Python cache
+__pycache__/
+
+# ignore secret environment file
+.env

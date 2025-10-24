@@ -5,12 +5,28 @@ from flask import Flask, request, jsonify
 from userLogic.accountInformation import User
 from pymongo.errors import DuplicateKeyError
 from pymongo import MongoClient
+"""
+Hardcoding Database Address in Python risks:
 
+- Secrets in code/Git (usernames/passwords in the repo)
+- Merge conflicts (everyone editing the same line)
+- Brittle deploys (must change code per environment)
+- Accidental prod/dev mix-ups
+
+Using .env moves that one changing value out of code 
+so the same code runs everywhere; only the .env line differs.
+"""
+from dotenv import load_dotenv # lets us read .env file
+from os import getenv # allows access to environment variables
+
+load_dotenv()   # reads .env file so getenv() can see MONGODB_URI
+MONGO_URI = getenv("MONGODB_URI", "mongodb://127.0.0.1:27017/studymate")
 
 # MongoDB 
-myclient = MongoClient("mongodb://localhost:27017/")
+myclient = MongoClient(MONGO_URI)
+mydb = myclient.get_default_database()  # uses DB name from your URI
+mydb.command("ping")  # simple DB reachability check
 
-mydb = myclient["gwcProject"]
 
 users_collection = mydb["users"]
 
@@ -45,7 +61,7 @@ def signUp():
             lastName=data["lastName"],
             email=data["email"],
             major=data["major"],
-            horo_sign=data["horo_sign"]
+            horo_sign=data["horo_sign"],
             password_hash=data["password"],
         )
         # Dont want to return the password or Id
@@ -90,14 +106,13 @@ def login():
     
     # Login successful
     # Return user info so that the frontend (React) can personalized the UI, and store user data in local Storage to avoid making extra requests to backend for basic user info
-    return jsonify({"message": f"Login successful! Welcome back, {user["firstName"]}!",
+    return jsonify({"message": f"Login successful! Welcome back, {user['firstName']}!",
                     "user": {
                         "firstName": user["firstName"],
                         "lastName": user["lastName"],
                         "email": user["email"],
                         "id": str(user["_id"])
-                        }
-                    }), 200
+                    }}), 200
 
 
 if __name__ == '__main__':
