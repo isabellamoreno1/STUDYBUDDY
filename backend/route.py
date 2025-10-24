@@ -2,7 +2,7 @@
 import os
 import sys
 from flask import Flask, request, jsonify
-from userLogic.accountInformation import User
+from userLogic.acct_info import User
 from pymongo.errors import DuplicateKeyError
 from pymongo import MongoClient
 """
