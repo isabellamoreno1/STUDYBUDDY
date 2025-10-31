@@ -5,4 +5,4 @@ venv/
 __pycache__/
 
 # ignore secret environment file
-.env
+.env.DS_Store
