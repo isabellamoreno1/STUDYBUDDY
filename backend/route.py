@@ -5,6 +5,7 @@ from flask import Flask, request, jsonify
 from userLogic.accountInformation import User
 from pymongo.errors import DuplicateKeyError
 from pymongo import MongoClient
+
 """
 Hardcoding Database Address in Python risks:
 
@@ -16,6 +17,7 @@ Hardcoding Database Address in Python risks:
 Using .env moves that one changing value out of code 
 so the same code runs everywhere; only the .env line differs.
 """
+
 from dotenv import load_dotenv # lets us read .env file
 from os import getenv # allows access to environment variables
 
@@ -26,10 +28,10 @@ MONGO_URI = getenv("MONGODB_URI", "mongodb://127.0.0.1:27017/studymate")
 myclient = MongoClient(MONGO_URI)
 mydb = myclient.get_default_database()  # uses DB name from your URI
 mydb.command("ping")  # simple DB reachability check
-
-
 users_collection = mydb["users"]
 
+# create unique index on startup
+user_collection.create_index("email", unique=True)
 
 # ASK: have to extend from the frontend file to link into the backend
 
