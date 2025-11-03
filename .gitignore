@@ -6,3 +6,5 @@ __pycache__/
 
 # ignore secret environment file
 .env.DS_Store
+
+node_modules
