@@ -25,7 +25,7 @@ def home():
 
 @app.post("/signup")
 def sign_up():
-    data = request.get_json(force=True) or {}
+    data = (request.get_json(silent=True) or request.form.to_dict() or {})
     try:
         doc = User.createUser(
             users_collection,
@@ -33,9 +33,6 @@ def sign_up():
             lastName=data.get("lastName", ""),
             email=data.get("email", ""),
             password=data.get("password", ""),
-            major=data.get("major", ""),
-            zodiac=data.get("zodiac"),
-            mbti=data.get("mbti"),
         )
         user = dict(doc)
         user["id"] = str(user.pop("_id"))
@@ -47,7 +44,7 @@ def sign_up():
 
 @app.post("/login")
 def login():
-    data = request.get_json(force=True) or {}
+    data = (request.get_json(silent=True) or request.form.to_dict() or {})
     email = (data.get("email") or "").strip().lower()
     password = data.get("password") or ""
     if not email or not password:
