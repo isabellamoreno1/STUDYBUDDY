@@ -11,10 +11,10 @@ app = Flask(__name__)
 CORS(app, resources={r"/*": {"origins": "http://localhost:3000"}})
 
 load_dotenv()
-MONGO_URI = getenv("MONGODB_URI", "mongodb://127.0.0.1:27017/studymate")
-
+MONGO_URI = getenv("MONGODB_URI", "mongodb://127.0.0.1:27017/StudyBuddies")
 myclient = MongoClient(MONGO_URI)
-mydb = myclient.get_default_database()
+mydb = myclient["StudyBuddies"]  # explicitly pick the DB you want
+
 mydb.command("ping")
 users_collection = mydb["users"]
 users_collection.create_index("email", unique=True)
