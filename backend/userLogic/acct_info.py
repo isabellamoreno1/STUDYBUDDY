@@ -19,7 +19,7 @@ class User:
         self.firstName = firstName.strip()
         self.lastName  = lastName.strip()
         self.email     = (email or "").strip().lower()
-        self.major     = (major or "")major.strip() or None
+        self.major     = (major or "").strip() or None
         self.zodiac = z if (z := (zodiac or "").strip()) in ZODIAC else None
         self.mbti   = m if (m := (mbti   or "").strip()) in MBTI   else None
         self.password_hash = generate_password_hash(password, method="pbkdf2:sha256", salt_length=16)
