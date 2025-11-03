@@ -1,135 +1,72 @@
-
 import os
-import sys
 from flask import Flask, request, jsonify
-from userLogic.acct_info import User
-from pymongo.errors import DuplicateKeyError
 from pymongo import MongoClient
-from flask_jwt_extended import create_access_token
-from bson import ObjectId
-"""
-Hardcoding Database Address in Python risks:
-
-- Secrets in code/Git (usernames/passwords in the repo)
-- Merge conflicts (everyone editing the same line)
-- Brittle deploys (must change code per environment)
-- Accidental prod/dev mix-ups
-
-Using .env moves that one changing value out of code 
-so the same code runs everywhere; only the .env line differs.
-"""
-from dotenv import load_dotenv # lets us read .env file
-from os import getenv # allows access to environment variables
-
-load_dotenv()   # reads .env file so getenv() can see MONGODB_URI
-MONGO_URI = getenv("MONGODB_URI", "mongodb://127.0.0.1:27017/studymate")
-
-# MongoDB 
-myclient = MongoClient(MONGO_URI)
-mydb = myclient.get_default_database()  # uses DB name from your URI
-mydb.command("ping")  # simple DB reachability check
-
-
-users_collection = mydb["users"]
-
-
-# ASK: have to extend from the frontend file to link into the backend
+from pymongo.errors import DuplicateKeyError
+from dotenv import load_dotenv
+from os import getenv
+from flask_cors import CORS
+from .userLogic.acct_info import User
 
 app = Flask(__name__)
+CORS(app, resources={r"/*": {"origins": "http://localhost:3000"}})
 
+load_dotenv()
+MONGO_URI = getenv("MONGODB_URI", "mongodb://127.0.0.1:27017/StudyBuddies")
+myclient = MongoClient(MONGO_URI)
+mydb = myclient["StudyBuddies"]  # explicitly pick the DB you want
 
-#Home page
-@app.route("/home")
+mydb.command("ping")
+users_collection = mydb["users"]
+users_collection.create_index("email", unique=True)
+
+@app.get("/home")
 def home():
     return "<p>This is where the home page will go </p>"
 
-#Sign up / Creating account page
-@app.get("/signup")
-def signUp_Button():
-    return "<p>Sign up Page</p>"
-
 @app.post("/signup")
-def signUp():
-
-    # Getting the data from the Frontend
-    data = request.get_json(force=True) or {}
-    
-    # Verify they are signing up with a ucf email
-    email = data.get("email")
-    if not email or not email.lower().endswith("@ucf.edu"):
-        return jsonify({"error": "You must use a UCF email to sign up."}), 400
-    
-    # Get info of the user
+def sign_up():
+    data = (request.get_json(silent=True) or request.form.to_dict() or {})
     try:
-
-        user = User.createUser(
+        doc = User.createUser(
             users_collection,
-            firstName=data["firstName"],
-            lastName=data["lastName"],
-            email=data["email"],
-            major=data["major"],
-            horo_sign=data["horo_sign"],
-            password_hash=data["password"],
+            firstName=data.get("firstName", ""),
+            lastName=data.get("lastName", ""),
+            email=data.get("email", ""),
+            password=data.get("password", ""),
         )
-        # Dont want to return the password or Id
-        user.pop("password_hash", None)
+        user = dict(doc)
         user["id"] = str(user.pop("_id"))
         return jsonify(user), 201
-
-
-#error checking,
-    # if the email already exists, prompt to login
     except DuplicateKeyError:
-        return jsonify({"error": "Email already exists!"}, 400)
+        return jsonify({"error": "Email already exists!"}), 400
+    except ValueError as ve:
+        return jsonify({"error": str(ve)}), 400
 
-# Log in
-@app.get("/login")
-def login_page():
-    return "<p>Login Form.</p>" # Displayed by React
-    
 @app.post("/login")
 def login():
-    # Get JSON data from React frontend (as a dictionary)
-    data = request.get_json(force = True) or {}
-
-    # Extract email and password from the data
-    email = data.get("email") # If "email" is missing it will return none
-    password = data.get("password")
-
+    data = (request.get_json(silent=True) or request.form.to_dict() or {})
+    email = (data.get("email") or "").strip().lower()
+    password = data.get("password") or ""
     if not email or not password:
-        # Jsonify turns the python language into something the frontend will understand
         return jsonify({"error": "Email and password are required."}), 400
-    
-    # Verify they are login in with a ucf email
-    if not email.lower().endswith("@ucf.edu"):
-        return jsonify({"error": "Please use your UCF email to log in."}), 400
 
-    # Finds user in data base (MongoDB)
-    user = users_collection.find_one({"email" : email})
-
-    # Email not found
+    user = users_collection.find_one({"email": email})
     if not user:
         return jsonify({"error": "This email was not found. Please sign up first."}), 400
-    
-    # Wrong password
-    if not User.verify_password(password, user["password_hash"]):
+    if not User.verify_password(password, user.get("password_hash", "")):
         return jsonify({"error": "Wrong password. Please try again."}), 400
-        
-    # Generate JWT token for frontend to use to authenticate the user in future requests
-    access_token = create_access_token(identity = str(user["_id"]))
-    
-    # Login successful
-    # Return user info so that the frontend (React) can personalized the UI, and store user data in local Storage to avoid making extra requests to backend for basic user info
-    return jsonify({"message": f"Login successful! Welcome back, {user['firstName']}!",
-                    "token": access_token,
-                    "user": {
-                        "firstName": user["firstName"],
-                        "lastName": user["lastName"],
-                        "email": user["email"],
-                        "id": str(user["_id"])
-                    }}), 200
 
+    return jsonify({
+        "message": f"Login successful! Welcome back, {user['firstName']}!",
+        "user": {
+            "firstName": user["firstName"],
+            "lastName": user["lastName"],
+            "email": user["email"],
+            "id": str(user["_id"]),
+            "zodiac": user.get("zodiac"),
+            "mbti": user.get("mbti"),
+        }
+    }), 200
 
-if __name__ == '__main__':
-    app.run(debug= True)
-
+if __name__ == "__main__":
+    app.run(debug=True)
