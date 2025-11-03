@@ -1,5 +1,6 @@
 from typing import Optional
 from werkzeug.security import generate_password_hash, check_password_hash
+from ..constants import ZODIAC, MBTI
 
 class User:
     def __init__(self, firstName: str, lastName: str, email: str, password: str,
@@ -13,8 +14,8 @@ class User:
         self.lastName  = lastName.strip()
         self.email     = (email or "").strip().lower()
         self.major     = major.strip()
-        self.zodiac    = zodiac.strip() if zodiac else None
-        self.mbti      = mbti.strip() if mbti else None
+        self.zodiac = z if (z := (zodiac or "").strip()) in ZODIAC else None
+        self.mbti   = m if (m := (mbti   or "").strip()) in MBTI   else None
         self.password_hash = generate_password_hash(password, method="pbkdf2:sha256", salt_length=16)
 
     @staticmethod
