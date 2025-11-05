@@ -1,9 +1,5 @@
 import Image from "next/image";
-<<<<<<< HEAD
-import Link from "next/link";
-=======
 import Link from "next/link"
->>>>>>> 0bafc4a (Minor Changes)
 
 export default function Home() {
   
@@ -27,17 +23,8 @@ export default function Home() {
           Join the ultimate platform to connect with fellow students, enhance your learning, and find your ideal study partners for success.
         </p>
 
-<<<<<<< HEAD
-        <div className="flex justify-start gap-4 mx-auto max-w-fit space-x-20">
-          <Link href="/login" className="bg-[#C1CFFB] text-black font-semibold px-6 py-3 hover:bg-black hover:text-[#C1CFFB] rounded-xl transition">
-            Log In
-          </Link>
-          <Link href="/sign_up" className="bg-[#C1CFFB] text-black font-semibold px-6 py-3 hover:bg:black hover:text-[#C1CFFB] rounded-xl transition">
-            Sign up
-          </Link>
-=======
-        <div className= "flex justify-start gap-4 mx-auto max-w-fit space-x-20">
-            <button className="bg-[#C1CFFB] text-black font-semibold px-6 py-3 hover:bg-black hover:text-[#C1CFFB] rounded-xl transition">
+        <div className = "flex justify-start gap-4 mx-auto max-w-fit space-x-20">
+            <button className ="bg-[#C1CFFB] text-black font-semibold px-6 py-3 hover:bg-black hover:text-[#C1CFFB] rounded-xl transition">
               Log In
             </button>
             <Link href = "/sign_up">
@@ -45,7 +32,6 @@ export default function Home() {
                     Sign up
                 </button>
             </Link>
->>>>>>> 0bafc4a (Minor Changes)
         </div>
         
       </section>  
