@@ -1,9 +1,5 @@
 import Image from "next/image";
-<<<<<<< HEAD
-import Link from "next/link"
-=======
 import Link from "next/link";
->>>>>>> 608ffc7 (Add Minor Changes to frontend)
 
 export default function Home() {
   
