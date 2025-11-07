@@ -23,13 +23,8 @@ export default function Home() {
           Join the ultimate platform to connect with fellow students, enhance your learning, and find your ideal study partners for success.
         </p>
 
-<<<<<<< HEAD
-        <div className = "flex justify-start gap-4 mx-auto max-w-fit space-x-20">
-            <button className ="bg-[#C1CFFB] text-black font-semibold px-6 py-3 hover:bg-black hover:text-[#C1CFFB] rounded-xl transition">
-=======
         <div className= "flex justify-start gap-4 mx-auto max-w-fit space-x-20">
             <button className="bg-[#C1CFFB] text-black font-semibold px-6 py-3 hover:bg-black hover:text-[#C1CFFB] rounded-xl transition">
->>>>>>> 608ffc7 (Add Minor Changes to frontend)
               Log In
             </button>
             <Link href = "/sign_up">
