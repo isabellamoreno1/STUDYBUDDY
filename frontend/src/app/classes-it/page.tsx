@@ -1,5 +1,6 @@
 "use client"
-import { useState } from "react";
+import { useState} from "react";
+import Select, { MultiValue } from "react-select";
 
 type Course = {
   id: string;
@@ -60,47 +61,106 @@ const Courses: readonly Course[] = [
 
 ] as const;
 
-const SortedCourses = Courses.toSorted((a, b) => a.label.localeCompare(b.label));
+const specialIds = ["elective", "other"];
+const SortedCourses = Courses.toSorted((a, b) => {
+  const aSpecial = specialIds.includes(a.id);
+  const bSpecial = specialIds.includes(b.id);
+  if (aSpecial && !bSpecial) return 1;
+  if (!aSpecial && bSpecial) return -1;
+  return a.label.localeCompare(b.label);
+});
 
-type CourseId = typeof SortedCourses[number]["id"]; // union of the ids
+type CourseId = (typeof SortedCourses)[number]["id"]; // union of the ids
+type Option = { value: CourseId; label: string };
+const options: Option[] = SortedCourses.map(c => ({ value: c.id, label: c.label }));
+
 
 export default function ClassSelectPage() {
-  const [value, setValue] = useState<"" | CourseId>("");
+  const [selection, setSelection] = useState<Option[]>([]);
+ 
+  function handleChange(values: MultiValue<Option>) {
+    setSelection(values as Option[]);
+  }
 
   function handleSave() {
-    if (!value) return alert("Pick a class first");
-    const chosen = SortedCourses.find(c => c.id === value)!; // non-null because value came from options
-    alert(`Saved: ${chosen.label}`);
+    if (selection.length === 0) {
+      alert("Please select at least one class");
+      return;
+    }
+    const labels = selection.map(o => o.label);
+    alert("Saved: " + labels.join(", "));
   }
+
+  function clearAll() {
+      setSelection([]);
+  }
+
+  // Make selected options + pills use purple color
+const customStyles = {
+  // each row in the dropdown
+  option: (base: any, state: any) => ({
+    ...base,
+    backgroundColor: state.isSelected ? "#C1CFFB" : "white",
+    color: "black",
+  }),
+  // the little tags/pills that show what you picked
+  multiValue: (base: any) => ({
+    ...base,
+    backgroundColor: "#C1CFFB",
+  }),
+  // text inside each pill
+  multiValueLabel: (base: any) => ({
+    ...base,
+    color: "black",
+    fontWeight: 500,
+  }),
+  // the “x” on each pill
+  multiValueRemove: (base: any) => ({
+    ...base,
+    color: "black",
+    ":hover": { backgroundColor: "black", color: "#C1CFFB" },
+  }),
+};
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-r from-[#c1cffb] to-[#b3a0ff] text-[#C1CFFB]">
-      <section className="max-w-md w-full bg-black px-8 py-12 rounded-xl shadow-xl text-center">
-        <h1 className="text-4xl font-extrabold mb-8">Select Your Class</h1>
+      <section className="max-w-3xl w-full bg-black px-6 py-16 text-center rounded-xl shadow-xl/30">
+        <h1 className="text-4xl font-extrabold mb-8">
+          Select Your Class
+        </h1>
+         
+         <div
+          className="text-black relative border border- rounded-lg p-2 cursor-pointer">
+          <Select
+            isMulti
+            options = {options}
+            value = {selection}
+            onChange = {handleChange}
+            styles = {customStyles}
+          />
+        </div>
 
-        <label htmlFor="class" className="sr-only">Class</label>
-        <select
-          id="class"
-          className="w-full text-[#C1CFFB] bg-transparent border border-[#C1CFFB]/30 px-4 py-3 rounded-lg focus:ring-2 focus:ring-[#C1CFFB] outline-none"
-          value={value}
-          onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
-            setValue(e.target.value as CourseId)
-          }
-        >
-          <option value="" disabled>Choose a class...</option>
-          {SortedCourses.map(c => (
-            <option key={c.id} value={c.id} className="bg-black">
-              {c.label}
-            </option>
-          ))}
-        </select>
-
+      <div className = "mt-6 flex gap-3 justify-center">
         <button
           className="mt-8 bg-[#C1CFFB] text-black font-semibold px-6 py-3 hover:bg-black hover:text-[#C1CFFB] rounded-xl transition"
           onClick={handleSave}
         >
           Save Class
         </button>
+        <button
+          className = "mt-8 bg-[#C1CFFB] text-black font-semibold px-6 py-3 hover:bg-black hover:text-[#C1CFFB] rounded-xl transition"
+          onClick={clearAll}
+          disabled={selection.length === 0}
+          >
+            Clear all
+        </button>
+
+        <span className="text-sm text-[#C1CFFB]/70 self-center">
+          {selection.length} selected
+        </span>
+
+        </div>
+      
       </section>
     </div>
   );
