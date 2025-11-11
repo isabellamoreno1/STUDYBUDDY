@@ -1,4 +1,4 @@
-import Image from "next/image";
+"use client"
 
 export default function LoginPage() {
   
@@ -29,7 +29,7 @@ export default function LoginPage() {
             </label>
 
             <div className= "md:col-span-2 mt-2 flex justify-center">
-              
+
             <button className="bg-[#C1CFFB] text-black font-semibold px-6 py-3 hover:bg-black hover:text-[#C1CFFB] rounded-xl transition">
               Login
             </button>
