@@ -12,9 +12,14 @@ app = Flask(__name__)
 CORS(app, resources={r"/*": {"origins": "http://localhost:3000"}})
 
 load_dotenv()
-MONGO_URI = getenv("MONGODB_URI", "mongodb://127.0.0.1:27017/StudyBuddies")
-myclient = MongoClient(MONGO_URI)
-mydb = myclient["StudyBuddies"]  # explicitly pick the DB you want
+try: 
+    MONGO_URI = getenv("MONGODB_URI", "mongodb://127.0.0.1:27017/StudyBuddies")
+    myclient = MongoClient(MONGO_URI)
+    mydb = myclient["StudyBuddies"]  # explicitly pick the DB you want
+except:
+    import traceback
+    print(traceback.print_exc())
+
 
 mydb.command("ping")
 users_collection = mydb["users"]
@@ -24,7 +29,7 @@ users_collection.create_index("email", unique=True)
 def home():
     return "<p>This is where the home page will go </p>"
 
-@app.route("/signup", methods=["POST"])
+@app.post("/signup")
 def sign_up():
     data = (request.get_json(silent=True) or request.form.to_dict() or {})
     try:
@@ -43,7 +48,7 @@ def sign_up():
     except ValueError as ve:
         return jsonify({"error": str(ve)}), 400
     
-@app.route("/login", methods= ["POST"])
+@app.post("/login")
 def login():
     data = (request.get_json(silent=True) or request.form.to_dict() or {})
     email = (data.get("email") or "").strip().lower()
