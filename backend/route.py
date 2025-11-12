@@ -1,11 +1,11 @@
 import os
-from flask import Flask, request, jsonify, render_template
+from flask import Flask, request, jsonify
 from pymongo import MongoClient
 from pymongo.errors import DuplicateKeyError
 from dotenv import load_dotenv
 from os import getenv
 from flask_cors import CORS
-from .userLogic.acct_info import User
+from backend.userLogic.acct_info import User
 
 
 app = Flask(__name__)
@@ -20,11 +20,11 @@ mydb.command("ping")
 users_collection = mydb["users"]
 users_collection.create_index("email", unique=True)
 
-@app.get("/home")
+@app.get("/")
 def home():
     return "<p>This is where the home page will go </p>"
 
-@app.post("/signup")
+@app.route("/signup", methods=["POST"])
 def sign_up():
     data = (request.get_json(silent=True) or request.form.to_dict() or {})
     try:
@@ -42,8 +42,8 @@ def sign_up():
         return jsonify({"error": "Email already exists!"}), 400
     except ValueError as ve:
         return jsonify({"error": str(ve)}), 400
-
-@app.post("/login")
+    
+@app.route("/login", methods= ["POST"])
 def login():
     data = (request.get_json(silent=True) or request.form.to_dict() or {})
     email = (data.get("email") or "").strip().lower()
