@@ -1,13 +1,24 @@
 import os
+<<<<<<< HEAD:backend/route.py
 import sys
 from flask import Flask, request, jsonify
 from userLogic.acct_info import User
+=======
+from flask import Flask, request, jsonify
+from pymongo import MongoClient
+>>>>>>> b438d2ad98325963f9b73d6282ec21c6d3b0a9a5:backend/app.py
 from pymongo.errors import DuplicateKeyError
 from pymongo import MongoClient
 from flask_jwt_extended import create_access_token
 from bson import ObjectId
 from dotenv import load_dotenv
+<<<<<<< HEAD:backend/route.py
 from message_board import message_board
+=======
+from os import getenv
+from flask_cors import CORS
+from backend.userLogic.acct_info import User
+>>>>>>> b438d2ad98325963f9b73d6282ec21c6d3b0a9a5:backend/app.py
 
 """
 Hardcoding Database Address in Python risks:
@@ -42,11 +53,29 @@ users_collection = mydb["users"]
 
 app = Flask(__name__)
 
+<<<<<<< HEAD:backend/route.py
 # recognize the routes in message_board
 app.register_blueprint(message_board)
 
 #Home page
 @app.route("/home")
+=======
+load_dotenv()
+try: 
+    MONGO_URI = getenv("MONGODB_URI", "mongodb://127.0.0.1:27017/StudyBuddies")
+    myclient = MongoClient(MONGO_URI)
+    mydb = myclient["StudyBuddies"]  # explicitly pick the DB you want
+except:
+    import traceback
+    print(traceback.print_exc())
+
+
+mydb.command("ping")
+users_collection = mydb["users"]
+users_collection.create_index("email", unique=True)
+
+@app.get("/")
+>>>>>>> b438d2ad98325963f9b73d6282ec21c6d3b0a9a5:backend/app.py
 def home():
     return "<p>This is where the home page will go </p>"
 
@@ -82,6 +111,7 @@ def signUp():
         user.pop("password_hash", None)
         user["id"] = str(user.pop("_id"))
         return jsonify(user), 201
+<<<<<<< HEAD:backend/route.py
 
 
 #error checking,
@@ -93,6 +123,12 @@ def signUp():
 @app.get("/login")
 def login_page():
     return "<p>Login Form.</p>" # Displayed by React
+=======
+    except DuplicateKeyError:
+        return jsonify({"error": "Email already exists!"}), 400
+    except ValueError as ve:
+        return jsonify({"error": str(ve)}), 400
+>>>>>>> b438d2ad98325963f9b73d6282ec21c6d3b0a9a5:backend/app.py
     
 @app.post("/login")
 def login():
