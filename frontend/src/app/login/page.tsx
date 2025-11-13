@@ -26,7 +26,7 @@ export default function LoginPage() {
         <form className="grid grid-cols-1 md:grid-cols-2 gap-6 text-left mt-10" onSubmit={handleLogic}>
 
             <label className = "text-[#C1CFFB] font-semibold text-sm flex flex-col md:col-span-2">
-              Username
+              Email
               <input 
                 className = "mt-2 text-[#C1CFFB] placeholder-[#C1CFFB]/60 bg-transparent border border-[#C1CFFB]/30 px-3 py-3 rounded-lg focus:ring-2 focus:ring-[#C1CFFB] outline-none"
                 value={email}
