@@ -1,24 +1,14 @@
 import os
-<<<<<<< HEAD:backend/route.py
-import sys
-from flask import Flask, request, jsonify
-from userLogic.acct_info import User
-=======
 from flask import Flask, request, jsonify
 from pymongo import MongoClient
->>>>>>> b438d2ad98325963f9b73d6282ec21c6d3b0a9a5:backend/app.py
 from pymongo.errors import DuplicateKeyError
 from pymongo import MongoClient
 from flask_jwt_extended import create_access_token
 from bson import ObjectId
 from dotenv import load_dotenv
-<<<<<<< HEAD:backend/route.py
-from message_board import message_board
-=======
 from os import getenv
 from flask_cors import CORS
 from backend.userLogic.acct_info import User
->>>>>>> b438d2ad98325963f9b73d6282ec21c6d3b0a9a5:backend/app.py
 
 """
 Hardcoding Database Address in Python risks:
