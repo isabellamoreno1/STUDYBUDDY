@@ -1,7 +1,21 @@
+"use client"
 import Image from "next/image";
-import Link from "next/link"
+import Link from "next/link";
+import { useState } from "react";
+import { useRouter } from "next/navigation"; // used to navigate to another page
 
 export default function SignUpPage() {
+  const router = useRouter(); // Declares the object so later we can call router.push()
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+
+  
+
+
+
+
+    
+
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-r from-[#c1cffb] to-[#b3a0ff] text-[#C1CFFB]">
