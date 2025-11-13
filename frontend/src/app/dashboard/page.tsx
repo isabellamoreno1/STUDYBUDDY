@@ -27,15 +27,15 @@ export default function DashboardPage() {
      
         <header className="mb-8">
           <h1 className="text-3xl text-black md:text-5xl font-extrabold tracking-tight">
-            Welcome back, Isabella </h1>
-          <p className="mt-2 text-black opacity-85 max-w-2xl">
+            Welcome back
+             </h1>
+          <p className="mt-2 text-black max-w-2xl">
             Here’s a quick look at your matches, messages, and study plans. Pick an action to get started.</p>
         </header>
 
     
         <section className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
           <ActionCard href="/find-buddy" title="Find a Study Buddy" subtitle="Filter by course & time" />
-          <ActionCard href="/groups" title="Create a Group" subtitle="Start a study session" />
           <ActionCard href="/profile" title="Edit Profile" subtitle="Courses & availability" />
         </section>
 
@@ -44,17 +44,17 @@ export default function DashboardPage() {
           {/* Left: Recommended Matches */}
           <Card className="lg:col-span-2">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-xl font-semibold">Recommended Buddies</h2>
+              <h2 className="text-xl font-semibold">View Matches</h2>
               <Link href="/find-buddy" className="text-sm underline">See all</Link>
             </div>
             <ul className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {recommended.map((r) => (
                 <li key={r.id} className="rounded-xl border border-[#C1CFFB]/20 bg-black/60 p-4">
                   <div className="font-semibold">{r.name}</div>
-                  <div className="text-sm opacity-80">{r.course}</div>
-                  <div className="text-xs mt-1 opacity-70">{r.overlap}</div>
+                  <div className="text-sm ">{r.course}</div>
+                  <div className="text-xs mt-1 ">{r.overlap}</div>
                   <div className="mt-3 flex items-center justify-between">
-                    <span className="text-xs opacity-70">Match {r.score}%</span>
+                    <span className="text-xs ">Match {r.score}%</span>
                     <Link href={`/messages?with=${r.id}`} className="text-black bg-[#C1CFFB] px-3 py-1.5 rounded-lg text-sm font-medium hover:bg-[#b3a0ff]">Message</Link>
                   </div>
                 </li>
@@ -74,24 +74,21 @@ export default function DashboardPage() {
                   <li key={m.id} className="rounded-lg border border-[#C1CFFB]/20 bg-black/60 p-3">
                     <div className="flex items-center justify-between">
                       <div className="font-medium">{m.from}</div>
-                      <div className="text-xs opacity-60">{m.time}</div>
+                      <div className="text-xs ">{m.time}</div>
                     </div>
-                    <p className="text-sm opacity-90 mt-1">{m.text}</p>
+                    <p className="text-sm mt-1">{m.text}</p>
                   </li>
                 ))}
               </ul>
             </Card>
 
             <Card>
-              <div className="flex items-center justify-between mb-3">
-                <h2 className="text-lg font-semibold">Upcoming Sessions</h2>
-                <Link href="/groups" className="text-sm underline">Create one</Link>
-              </div>
+              
               <ul className="space-y-3">
                 {sessions.map((s) => (
                   <li key={s.id} className="rounded-lg border border-[#C1CFFB]/20 bg-black/60 p-3">
                     <div className="font-medium">{s.title}</div>
-                    <div className="text-xs opacity-70 mt-1">{s.when} • {s.where}</div>
+                    <div className="text-xs  mt-1">{s.when} • {s.where}</div>
                   </li>
                 ))}
               </ul>
