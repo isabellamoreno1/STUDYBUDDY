@@ -1,4 +1,5 @@
 "use client"
+import Link from "next/link";
 import { useState} from "react";
 import Select, { MultiValue } from "react-select";
 
@@ -122,18 +123,26 @@ const customStyles = {
 
       <div className = "mt-6 flex gap-3 justify-center">
         <button
-          className="mt-8 bg-[#C1CFFB] text-black font-semibold px-6 py-3 hover:bg-black hover:text-[#C1CFFB] rounded-xl transition"
+          className="mt-8 bg-[#C1CFFB] text-black font-semibold px-6 py-3 hover:bg-black hover:text-[#C1CFFB] rounded-xl transition flex justify-center"
           onClick={handleSave}
         >
           Save Class
         </button>
         <button
-          className = "mt-8 bg-[#C1CFFB] text-black font-semibold px-6 py-3 hover:bg-black hover:text-[#C1CFFB] rounded-xl transition"
+          className = "mt-8 bg-[#C1CFFB] text-black font-semibold px-6 py-3 hover:bg-black hover:text-[#C1CFFB] rounded-xl transition flex justify-center"
           onClick={clearAll}
           disabled={selection.length === 0}
           >
             Clear all
         </button>
+
+        <Link href = "/study-methods">
+          <button 
+          type = "submit"
+            className="mt-8 bg-[#C1CFFB] text-black font-semibold px-6 py-3 hover:bg-black hover:text-[#C1CFFB] rounded-xl transition flex justify-center">
+            Next
+          </button>
+        </Link>
 
         <span className="text-sm text-[#C1CFFB]/70 self-center">
           {selection.length} selected
