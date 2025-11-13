@@ -1,6 +1,8 @@
 "use client"
 import { useState } from "react";
 import { useRouter } from "next/navigation"; // used to navigate to another page
+import Link from "next/link";
+
 
 export default function LoginPage() {
 
@@ -46,10 +48,11 @@ export default function LoginPage() {
             </label>
 
             <div className= "md:col-span-2 mt-2 flex justify-center">
-
+            
             <button className="bg-[#C1CFFB] text-black font-semibold px-6 py-3 hover:bg-black hover:text-[#C1CFFB] rounded-xl transition">
               Login
             </button>
+            
           </div>
         </form>
         
