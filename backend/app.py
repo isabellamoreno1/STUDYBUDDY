@@ -62,7 +62,8 @@ app.register_blueprint(message_board)
 =======
 load_dotenv()
 try: 
-    MONGO_URI = getenv("MONGODB_URI", "mongodb://127.0.0.1:27017/StudyBuddies")
+    #MONGO_URI = getenv("MONGODB_URI", "mongodb://127.0.0.1:27017/StudyBuddies")
+    MONGO_URI = getenv("MONGODB_URI")
     myclient = MongoClient(MONGO_URI)
     mydb = myclient["StudyBuddies"]  # explicitly pick the DB you want
 except:
