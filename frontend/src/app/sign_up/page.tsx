@@ -1,29 +1,12 @@
-<<<<<<< HEAD
-"use client"
-=======
 "use client";
 
->>>>>>> b77b284 (Improving singup backend)
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation"; // used to navigate to another page
 
-import { useState } from "react";
-
 
 export default function SignUpPage() {
-  const router = useRouter(); // Declares the object so later we can call router.push()
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-
-  
-
-
-
-
-    
-
 
   // Creating the constants to populate the user info for the DB
   const [firstName, setFirstName] = useState("");
