@@ -8,6 +8,8 @@ import { useRouter } from "next/navigation"; // used to navigate to another page
 
 export default function SignUpPage() {
 
+  const router = useRouter(); // will be used to navigate to other pages
+
   // Creating the constants to populate the user info for the DB
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
