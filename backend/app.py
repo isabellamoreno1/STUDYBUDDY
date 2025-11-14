@@ -8,7 +8,7 @@ from bson import ObjectId
 from dotenv import load_dotenv
 from os import getenv
 from flask_cors import CORS
-from backend.userLogic.acct_info import User
+from userLogic.acct_info import User
 
 """
 Hardcoding Database Address in Python risks:
@@ -22,43 +22,26 @@ Using .env moves that one changing value out of code
 so the same code runs everywhere; only the .env line differs.
 """
 from os import getenv # allows access to environment variables
-
-load_dotenv()   # reads .env file so getenv() can see MONGODB_URI
-#MONGO_URI = getenv("MONGODB_URI", "mongodb://127.0.0.1:27017/studymate")
-MONGO_URI = getenv("MONGODB_URI")
-print(MONGO_URI)
-print("ffd")
-
-# MongoDB 
-myclient = MongoClient(MONGO_URI)
-mydb = myclient.get_default_database()  # uses DB name from your URI
-#mydb = myclient["gwcProject"]
-##mydb.command("ping")  # simple DB reachability check
-
-
-users_collection = mydb["users"]
-
-
 # ASK: have to extend from the frontend file to link into the backend
 
+load_dotenv()
 app = Flask(__name__)
 
-<<<<<<< HEAD:backend/route.py
-# recognize the routes in message_board
-app.register_blueprint(message_board)
+CORS(app, resources={r"/*": {"origins": "*"}})
 
-#Home page
-@app.route("/home")
-=======
-load_dotenv()
-try: 
-    #MONGO_URI = getenv("MONGODB_URI", "mongodb://127.0.0.1:27017/StudyBuddies")
-    MONGO_URI = getenv("MONGODB_URI")
-    myclient = MongoClient(MONGO_URI)
-    mydb = myclient["StudyBuddies"]  # explicitly pick the DB you want
-except:
-    import traceback
-    print(traceback.print_exc())
+
+
+MONGO_URI = os.getenv("MONGODB_URI")
+# Checking connection to the database
+if not MONGO_URI:
+    raise RuntimeError("MONGO_URI missing")
+print(MONGO_URI)
+
+# Connect to MongoDB
+myclient = MongoClient(MONGO_URI)
+
+# Choosing the Db
+mydb = myclient["StudyBuddies"]  # explicitly pick the DB you want
 
 
 mydb.command("ping")
@@ -66,60 +49,39 @@ users_collection = mydb["users"]
 users_collection.create_index("email", unique=True)
 
 @app.get("/")
->>>>>>> b438d2ad98325963f9b73d6282ec21c6d3b0a9a5:backend/app.py
 def home():
     return "<p>This is where the home page will go </p>"
 
 #Sign up / Creating account page
-@app.get("/signup")
-def signUp_Button():
-    return "<p>Sign up Page</p>"
-
-@app.post("/signup")
+@app.route("/sign_up", methods=["POST"])
 def signUp():
 
     # Getting the data from the Frontend
     data = request.get_json(force=True) or {}
-    
+
     # Verify they are signing up with a ucf email
     email = data.get("email")
     if not email or not email.lower().endswith("@ucf.edu"):
         return jsonify({"error": "You must use a UCF email to sign up."}), 400
     
-    # Get info of the user
+    # Get info of the user to put in the DB
     try:
-
         user = User.createUser(
             users_collection,
             firstName=data["firstName"],
             lastName=data["lastName"],
             email=data["email"],
-            major=data["major"],
-            horo_sign=data["horo_sign"],
-            password_hash=data["password"],
+            password=data["password"],
         )
         # Dont want to return the password or Id
         user.pop("password_hash", None)
         user["id"] = str(user.pop("_id"))
-        return jsonify(user), 201
-<<<<<<< HEAD:backend/route.py
 
-
-#error checking,
-    # if the email already exists, prompt to login
-    except DuplicateKeyError:
-        return jsonify({"error": "Email already exists!"}, 400)
-
-# Log in
-@app.get("/login")
-def login_page():
-    return "<p>Login Form.</p>" # Displayed by React
-=======
+        return jsonify({"message":"User was created successfully!", "user": user}), 201
     except DuplicateKeyError:
         return jsonify({"error": "Email already exists!"}), 400
     except ValueError as ve:
         return jsonify({"error": str(ve)}), 400
->>>>>>> b438d2ad98325963f9b73d6282ec21c6d3b0a9a5:backend/app.py
     
 @app.post("/login")
 def login():
@@ -175,5 +137,5 @@ def test_db():
 
 
 if __name__ == '__main__':
-    app.run(debug= True)
+    app.run(debug= True, port=5000)
 
