@@ -13,4 +13,13 @@ __pycache__/
 *.pyc
 frontend/.next/
 node_modules/
+backend/.env/
+backend/.venv/
+.vscode/
 
+
+# Python caches
+__pycache__/
+*.pyc
+# Env
+*.env
