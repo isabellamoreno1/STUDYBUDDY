@@ -10,11 +10,34 @@ export default function LoginPage() {
   const [email, setEmail] = useState(""); // Stores the email input
   const [password, setPassword] = useState(""); // Stores the password input
 
-  const handleLogic = (e: React.FormEvent)=>{ 
+  const handleLogic = async (e: React.FormEvent)=>{ 
     e.preventDefault(); // Prevents the browser from reloading the page
-    localStorage.setItem("userEmail", email); // Stores the email so the message board can read it later
-    router.push("/dashboard"); // goes to the dashboard after logging in
-  }
+    try {
+      // Send POST request to backend
+      const res = await fetch("http://127.0.0.1:5000/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json"},
+        body: JSON.stringify({email, password}), //The email and password from the input
+      });
+
+      // parse the reponse body as JSON
+      const data = await res.json();
+
+      if(!res.ok) {
+        alert(data.error || "Login failed");
+        return;
+      }
+
+      // Save the user info in localStorage so other pages like message board can access it
+      localStorage.setItem("userEmail", data.user.email);
+      localStorage.setItem("token", data.token);
+      router.push("/dashboard"); // goes to the dashboard after logging in
+      
+    }catch(err){
+      console.error(err);
+      alert("Server error");
+    }
+  };
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-r from-[#c1cffb] to-[#b3a0ff] text-[#C1CFFB]">

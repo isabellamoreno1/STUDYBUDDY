@@ -5,9 +5,9 @@ const lavender = "#C1CFFB";
 
 
 const recommended = [
-  { id: 1, name: "Alex R.", course: "COP 3502", overlap: "MWF 2–3pm", score: 92 },
-  { id: 2, name: "Nina P.", course: "Discrete Math", overlap: "T/Th 10–11am", score: 88 },
-  { id: 3, name: "Sam T.", course: "Linear Algebra", overlap: "Sat 12–2pm", score: 84 },
+  { id: 1, name: "Alex R.", email: "alex@ucf.edu", course: "COP 3502", overlap: "MWF 2–3pm", score: 92 },
+  { id: 2, name: "Nina P.", email: "nina@ucf.edu", course: "Discrete Math", overlap: "T/Th 10–11am", score: 88 },
+  { id: 3, name: "Sam T.", email: "sam@ucf.edu", course: "Linear Algebra", overlap: "Sat 12–2pm", score: 84 },
 ];
 
 const sessions = [
@@ -55,7 +55,9 @@ export default function DashboardPage() {
                   <div className="text-xs mt-1 ">{r.overlap}</div>
                   <div className="mt-3 flex items-center justify-between">
                     <span className="text-xs ">Match {r.score}%</span>
-                    <Link href={`/messages?with=${r.id}`} className="text-black bg-[#C1CFFB] px-3 py-1.5 rounded-lg text-sm font-medium hover:bg-[#b3a0ff]">Message</Link>
+                    <Link href={`/messages?with=${encodeURIComponent(r.email)}`}
+                      className="text-black bg-[#C1CFFB] px-3 py-1.5 rounded-lg text-sm font-medium hover:bg-[#b3a0ff]"
+                      >Message</Link>
                   </div>
                 </li>
               ))}
@@ -68,6 +70,7 @@ export default function DashboardPage() {
               <div className="flex items-center justify-between mb-3">
                 <h2 className="text-lg font-semibold">Recent Messages</h2>
                 <Link href="/messages" className="text-sm underline">Open inbox</Link>
+
               </div>
               <ul className="space-y-3">
                 {messages.map((m) => (

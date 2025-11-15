@@ -3,12 +3,15 @@ from flask import Flask, request, jsonify
 from pymongo import MongoClient
 from pymongo.errors import DuplicateKeyError
 from pymongo import MongoClient
-from flask_jwt_extended import create_access_token
+from flask_jwt_extended import create_access_token, JWTManager
 from bson import ObjectId
 from dotenv import load_dotenv
 from os import getenv
 from flask_cors import CORS
 from userLogic.acct_info import User
+from messages import message_board
+
+
 
 """
 Hardcoding Database Address in Python risks:
@@ -29,6 +32,15 @@ app = Flask(__name__)
 
 CORS(app, resources={r"/*": {"origins": "*"}})
 
+app.register_blueprint(message_board)
+
+# Add a secret key for JWT tokens
+app.config["JWT_SECRET_KEY"] = "your-secret-key"
+
+app.config["JWT_SECRET_KEY"] = os.getenv("JWT_SECRET_KEY", "dev-secret-key")  
+
+# Initialize the JWT Manager
+jwt = JWTManager(app)
 
 
 MONGO_URI = os.getenv("MONGODB_URI")
