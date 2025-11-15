@@ -22,8 +22,17 @@ const messages = [
   { id: 2, from: "Alex", text: "I can meet after class today.", time: "1d" },
 ];
 
+interface Match {
+  name: string;
+  email: string;
+  major: string;
+  score: number;
+}
+
 export default function DashboardPage() {
-  const [matches, setMatches] = useState<Match[]>([]);
+  const [matches, setMatches] = useState<Match[]>([
+    {name: "Victoria", email: "vi189672@ucf.edu", major: "Computer Science", score: 92},
+  ]);
 
   /*
   useEffect(() => {
@@ -96,12 +105,11 @@ export default function DashboardPage() {
           <p className="text-base text-gray-200 mb-3">
             Ask questions and talk with others.
           </p>
-          <Link
-            href="/board"
-            className="bg-[#c1cffb] px-4 py-2 rounded-lg text-base text-black inline-block hover:bg-[#b6c4f5] shadow transition"
-          >
-            Go to Message Board
-          </Link>
+          <Link 
+                 href="/messages"
+                 className="text-black bg-[#C1CFFB] px-3 py-1.5 rounded-lg text-sm font-medium hover:bg-[#b3a0ff]">
+                  Message
+                </Link>
         </div>
 
         {/* Edit Profile card */}
@@ -128,7 +136,7 @@ export default function DashboardPage() {
           <div className="space-y-3">
             {matches.map((m) => (
               <div
-                key={m.id}
+                key={m.email}
                 className="bg-[#1f2235]/90 p-4 rounded-xl shadow border flex items-center justify-between"
               >
                 <div>
@@ -141,7 +149,7 @@ export default function DashboardPage() {
                 <Link 
                  href={`/messages?with=${encodeURIComponent(m.email)}`}
                  className="text-black bg-[#C1CFFB] px-3 py-1.5 rounded-lg text-sm font-medium hover:bg-[#b3a0ff]">
-                  Message
+                  Go to Message Board
                 </Link>
 
               </div>
