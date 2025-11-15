@@ -17,3 +17,9 @@ backend/.env/
 backend/.venv/
 .vscode/
 
+
+# Python caches
+__pycache__/
+*.pyc
+# Env
+*.env

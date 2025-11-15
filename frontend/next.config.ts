@@ -1,11 +1,12 @@
-/*
-tells Next.js how to behave when building or running your frontend —
-like setting environment variables, enabling images, or defining redirects
-*/
-import type { NextConfig } from "next";
-
-const nextConfig: NextConfig = {
-  /* config options here */
+/** @type {import('next').NextConfig} */
+const nextConfig = {
+  async rewrites() {
+    return [
+      {
+        source: "/api/:path*",
+        destination: "http://127.0.0.1:5000/:path*", // Flask backend
+      },
+    ];
+  },
 };
-
 export default nextConfig;
