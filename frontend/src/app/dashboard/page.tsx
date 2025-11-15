@@ -1,3 +1,5 @@
+"use client";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 
 
@@ -21,109 +23,173 @@ const messages = [
 ];
 
 export default function DashboardPage() {
+  const [matches, setMatches] = useState<Match[]>([]);
+
+  /*
+  useEffect(() => {
+    async function loadMatches() {
+    try {
+      // TODO: change this URL to whatever your backend uses
+      // Example options:
+      // • "http://localhost:8000/matches" (FastAPI/Flask backend)
+      // • "/api/matches" (Next.js API route / proxy)
+      const res = await fetch("http://localhost:8000/matches");
+
+      if (!res.ok) {
+      throw new Error("Failed to fetch matches");
+      }
+
+  const data = await res.json();
+
+  // Expecting data to be an array of matches from the backend
+  // Example shape per item: { id, name, major, score }
+  setMatches(data as Match[]);
+  } 
+  catch (err) {
+    console.error(err);
+    setError("Could not load matches from the server.");
+    } 
+  finally {
+    setIsLoading(false);
+    }
+  }
+  loadMatches();
+}, []);
+  */  
+
   return (
-    <div className="min-h-screen bg-gradient-to-r from-[#c1cffb] to-[#b3a0ff] text-[#C1CFFB]">
-      <div className="mx-auto max-w-6xl px-6 py-12">
-     
-        <header className="mb-8">
-          <h1 className="text-3xl text-black md:text-5xl font-extrabold tracking-tight">
-            Welcome back
-             </h1>
-          <p className="mt-2 text-black max-w-2xl">
-            Here’s a quick look at your matches, messages, and study plans. Pick an action to get started.</p>
-        </header>
+    <div className="min-h-screen bg-gradient-to-r from-[#c1cffb] to-[#b3a0ff] text-[#C1CFFB]">   
+      
+      <header className="mb-12 flex justify-center">
+        <div className="w-full mt-10 bg-[#1f2235]/90 border-white/50 rounded-xl shadow px-8 py-6 text-center mb-6">
+          <h1 className="text-3xl text-[#c1cffb] md:text-6xl font-extrabold tracking-tight text-center">
+            Welcome back!
+            </h1>
+        </div>
+      </header>
 
-    
-        <section className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
-          <ActionCard href="/find-buddy" title="Find a Study Buddy" subtitle="Filter by course & time" />
-          <ActionCard href="/profile" title="Edit Profile" subtitle="Courses & availability" />
-        </section>
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 px-6 mb-8">
+        {/* Avatar card */}
+        <div className="bg-[#1f2235]/90 p-4 rounded-xl shadow border border-white/50 flex items-center gap-4">
+          <div className="h-12 w-12 rounded-full bg-[#c1cffb] flex items-center justify-center text-black font-bold text-2xl">
+            I
+          </div>
+          <div>
+            <p className="font-semibold text-2xl text-[#c1cffb]">Isabella</p>
+            <p className="text-base text-gray-300">Computer Science Major</p>
+          </div>
+        </div>
 
-        {/* MAIN GRID */}
-        <main className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Left: Recommended Matches */}
-          <Card className="lg:col-span-2">
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-xl font-semibold">View Matches</h2>
-              <Link href="/find-buddy" className="text-sm underline">See all</Link>
-            </div>
-            <ul className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              {recommended.map((r) => (
-                <li key={r.id} className="rounded-xl border border-[#C1CFFB]/20 bg-black/60 p-4">
-                  <div className="font-semibold">{r.name}</div>
-                  <div className="text-sm ">{r.course}</div>
-                  <div className="text-xs mt-1 ">{r.overlap}</div>
-                  <div className="mt-3 flex items-center justify-between">
-                    <span className="text-xs ">Match {r.score}%</span>
-                    <Link href={`/messages?with=${encodeURIComponent(r.email)}`}
-                      className="text-black bg-[#C1CFFB] px-3 py-1.5 rounded-lg text-sm font-medium hover:bg-[#b3a0ff]"
-                      >Message</Link>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </Card>
+        {/* Notifications */}
+        <div className="bg-[#1f2235]/90 p-4 rounded-xl shadow border border-white/50">
+          <h2 className="font-semibold text-2xl mb-2">Notifications</h2>
+          <ul className="text-base text-gray-200 space-y-2">
+            <li>🔔 You have 2 new matches</li>
+            <li>🔔 Someone replied to your post</li>
+            <li>🔔 Your profile is 80% complete</li>
+          </ul>
+        </div>
 
-          {/* Right: Messages + Upcoming */}
-          <div className="space-y-6">
-            <Card>
-              <div className="flex items-center justify-between mb-3">
-                <h2 className="text-lg font-semibold">Recent Messages</h2>
-                <Link href="/messages" className="text-sm underline">Open inbox</Link>
+        {/* Message Board card */}
+        <div className="bg-[#1f2235]/90 p-4 rounded-xl shadow border border-white/50">
+          <h2 className="font-semibold text-2xl mb-2">Message Board</h2>
+          <p className="text-base text-gray-200 mb-3">
+            Ask questions and talk with others.
+          </p>
+          <Link
+            href="/board"
+            className="bg-[#c1cffb] px-4 py-2 rounded-lg text-base text-black inline-block hover:bg-[#b6c4f5] shadow transition"
+          >
+            Go to Message Board
+          </Link>
+        </div>
+
+        {/* Edit Profile card */}
+        <div className="bg-[#1f2235]/90 p-4 rounded-xl shadow border border-white/50">
+          <h2 className="font-semibold text-2xl mb-2">Edit Profile</h2>
+          <p className="text-base text-gray-200 mb-3">Update your info.</p>
+          <Link
+            href="/settings"
+            className="bg-[#c1cffb] px-4 py-2 rounded-lg text-base text-black inline-block hover:bg-[#b6c4f5] shadow transition"
+          >
+            Edit Profile
+          </Link>
+        </div>
+      </div>
+
+      <div className="px-6 mb-8">
+        <div className="bg-[#1f2235]/90 p-4 rounded-xl shadow border border-white/50">
+          <h2 className="font-semibold text-3xl mb-3">Your Matches</h2>
+
+          {matches.length === 0 && (
+            <p className="text-[#c1cffb] text-lg">No matches yet.</p>
+          )}
+
+          <div className="space-y-3">
+            {matches.map((m) => (
+              <div
+                key={m.id}
+                className="bg-[#1f2235]/90 p-4 rounded-xl shadow border flex items-center justify-between"
+              >
+                <div>
+                  <p className="font-medium text-lg">{m.name}</p>
+                  <p className="text-base text-gray-400">{m.major}</p>
+                  <p className="text-base text-gray-300">
+                    Match Score: {m.score}%
+                  </p>
+                </div>
+                <Link 
+                 href={`/messages?with=${encodeURIComponent(r.email)}`}
+                 className="text-black bg-[#C1CFFB] px-3 py-1.5 rounded-lg text-sm font-medium hover:bg-[#b3a0ff]">
+                  Message
+                </Link>
 
               </div>
-              <ul className="space-y-3">
-                {messages.map((m) => (
-                  <li key={m.id} className="rounded-lg border border-[#C1CFFB]/20 bg-black/60 p-3">
-                    <div className="flex items-center justify-between">
-                      <div className="font-medium">{m.from}</div>
-                      <div className="text-xs ">{m.time}</div>
-                    </div>
-                    <p className="text-sm mt-1">{m.text}</p>
-                  </li>
-                ))}
-              </ul>
-            </Card>
-
-            <Card>
-              
-              <ul className="space-y-3">
-                {sessions.map((s) => (
-                  <li key={s.id} className="rounded-lg border border-[#C1CFFB]/20 bg-black/60 p-3">
-                    <div className="font-medium">{s.title}</div>
-                    <div className="text-xs  mt-1">{s.when} • {s.where}</div>
-                  </li>
-                ))}
-              </ul>
-            </Card>
+            ))}
           </div>
-        </main>
+        </div>
+      </div>
+
+      {/* ROW 3: STUDY RESOURCES + WEEKLY GOAL + PLAYLIST */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 px-6 pb-10">
+        {/* Study Resources */}
+        <div className="bg-[#1f2235]/90 p-4 rounded-xl shadow border border-white/50">
+          <h3 className="font-semibold text-2xl mb-2">Study Resources</h3>
+          <p className="text-base text-gray-200 mb-3">
+            Helpful links to boost your studying:
+          </p>
+          <ul className="text-base text-gray-200 space-y-2">
+            <li>📘 Khan Academy</li>
+            <li>🧠 LeetCode</li>
+            <li>📝 Quizlet</li>
+            <li>📂 Your Notes Folder</li>
+          </ul>
+        </div>
+
+        {/* Weekly Goal */}
+        <div className="bg-[#1f2235]/90 p-4 rounded-xl shadow border border-white/50">
+          <h3 className="font-semibold text-2xl mb-3">Weekly Goal</h3>
+          <p className="text-base text-gray-200 mb-2">120 / 300 minutes</p>
+          <div className="w-full h-3 bg-gray-600 rounded-full overflow-hidden">
+            <div className="h-full bg-[#c1cffb] w-[40%]" />
+          </div>
+        </div>
+
+        {/* Study Playlist */}
+        <div className="bg-[#1f2235]/90 p-4 rounded-xl shadow border border-white/50">
+          <h3 className="font-semibold text-2xl mb-2">Study Playlist</h3>
+          <p className="text-base text-gray-200 mb-3">
+            LoFi Beats for Studying
+          </p>
+          <a
+            href="#"
+            className="bg-[#c1cffb] px-4 py-2 rounded-lg text-base text-black inline-block hover:bg-[#b6c4f5] shadow transition"
+          >
+            🎧 Listen Now
+          </a>
+        </div>
       </div>
     </div>
   );
+         
 }
-
-// --- UI helpers ---
-function Card({ children, className = "" }: { children: React.ReactNode; className?: string }) {
-  return (
-    <section
-      className={`rounded-2xl border border-[${lavender}]/20 bg-black/70 p-6 shadow-[0_10px_25px_rgba(0,0,0,0.35)] backdrop-blur ${className}`}
-    >
-      {children}
-    </section>
-  );
-}
-
-function ActionCard({ href, title, subtitle }: { href: string; title: string; subtitle: string }) {
-  return (
-    <Link
-      href={href}
-      className="rounded-2xl border border-[#C1CFFB]/20 bg-black/70 p-5 hover:bg-black/80 transition flex flex-col gap-1 shadow-[0_10px_25px_rgba(0,0,0,0.3)]"
-    >
-      <div className="text-lg font-semibold">{title}</div>
-      <div className="text-sm opacity-80">{subtitle}</div>
-    </Link>
-  );
-}
-
-
