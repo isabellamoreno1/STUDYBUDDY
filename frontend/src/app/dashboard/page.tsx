@@ -139,7 +139,7 @@ export default function DashboardPage() {
                   </p>
                 </div>
                 <Link 
-                 href={`/messages?with=${encodeURIComponent(r.email)}`}
+                 href={`/messages?with=${encodeURIComponent(m.email)}`}
                  className="text-black bg-[#C1CFFB] px-3 py-1.5 rounded-lg text-sm font-medium hover:bg-[#b3a0ff]">
                   Message
                 </Link>
