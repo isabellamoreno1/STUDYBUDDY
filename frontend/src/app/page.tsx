@@ -24,18 +24,6 @@ export default function Home() {
         </p>
 
         <div className= "flex justify-start gap-4 mx-auto max-w-fit space-x-20">
-<<<<<<< HEAD
-            <Link href = "/login">
-            <button className="bg-[#C1CFFB] text-black font-semibold px-6 py-3 hover:bg-black hover:text-[#C1CFFB] rounded-xl transition">
-              Log In
-            </button>
-            </Link>
-            <Link href = "/sign_up">
-                <button className="bg-[#C1CFFB] text-black font-semibold px-6 py-3  hover:bg-black hover:text-[#C1CFFB] rounded-xl transition">
-                    Sign up
-                </button>
-            </Link>
-=======
           <Link href = "/login">
             <button className="bg-[#C1CFFB] text-black font-semibold px-6 py-3 hover:bg-black hover:text-[#C1CFFB] rounded-xl transition">
               Log In
@@ -47,7 +35,6 @@ export default function Home() {
                 Sign up
               </button>
           </Link>
->>>>>>> 9d189dd67ea7aeabc7099ba202d097aacee03487
         </div>
         
       </section>  
