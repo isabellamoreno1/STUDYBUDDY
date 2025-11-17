@@ -30,6 +30,7 @@ from os import getenv # allows access to environment variables
 load_dotenv()
 app = Flask(__name__)
 
+<<<<<<< Updated upstream
 CORS(app, resources={r"/*": {"origins": "*"}})
 
 app.register_blueprint(message_board)
@@ -54,6 +55,17 @@ myclient = MongoClient(MONGO_URI)
 
 # Choosing the Db
 mydb = myclient["StudyBuddies"]  # explicitly pick the DB you want
+=======
+load_dotenv()
+try: 
+    #MONGO_URI = getenv("MONGODB_URI", "mongodb://127.0.0.1:27017/StudyBuddies")
+    MONGO_URI = getenv("MONGODB_URI")
+    myclient = MongoClient(MONGO_URI)
+    mydb = myclient["StudyBuddies"]  # explicitly pick the DB you want
+except:
+    import traceback
+    print(traceback.print_exc())
+>>>>>>> Stashed changes
 
 
 mydb.command("ping")
@@ -88,8 +100,12 @@ def signUp():
         # Dont want to return the password or Id
         user.pop("password_hash", None)
         user["id"] = str(user.pop("_id"))
+<<<<<<< Updated upstream
 
         return jsonify({"message":"User was created successfully!", "user": user}), 201
+=======
+        return jsonify(user), 201
+>>>>>>> Stashed changes
     except DuplicateKeyError:
         return jsonify({"error": "Email already exists!"}), 400
     except ValueError as ve:
