@@ -42,7 +42,7 @@ export default function Study_Preferences() {
                 <h1 className= "text-4xl font-extrabold mb-8">
                     What type of study environment do you prefer?
                 </h1>
-                <form onSubmit={handleNext} 
+                <form onSubmit={handleNext}
                     className="grid gap-5 text-left">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {environments.map((env)=> (

@@ -84,9 +84,15 @@ export default function SettingsPage() {
           {/* Save Button */}
           <button
             type="submit"
-            className="w-full mt-4 bg-[#C1CFFB] hover:bg-[#b3a0ff] p-2 rounded-lg text-black font-semibold"
-          >
+            className="w-full mt-4 bg-[#C1CFFB] hover:bg-[#b3a0ff] p-2 rounded-lg text-black font-semibold">
             Save Changes
+          </button>
+
+          {/* Logout Button */}
+          <button
+            type="button"
+            className="w-full mt-4 bg-[#C1CFFB] hover:bg-[#b3a0ff] p-2 rounded-lg text-black font-semibold" >
+            Logout
           </button>
         </form>
       </div>
