@@ -66,13 +66,48 @@ export default function ClassSelectPage() {
     setSelection(values as Option[]);
   }
 
-  function handleSave() {
+  async function handleSave() {
     if (selection.length === 0) {
       alert("Please select at least one class");
       return;
     }
-    const labels = selection.map(o => o.label);
-    alert("Saved: " + labels.join(", "));
+    
+    try {
+      const userData = JSON.parse(localStorage.getItem("user") || "{}");
+      const userId = userData.id;
+      const token = localStorage.getItem("token");
+      
+      if (!userId || !token) {
+        alert("Please log in first");
+        return;
+      }
+      
+      const classLabels = selection.map(o => o.label);
+      
+      const response = await fetch("http://localhost:5000/update-classes", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          userId: userId,
+          classes: classLabels
+        })
+      });
+      
+      const data = await response.json();
+      
+      if (response.ok) {
+        alert("Classes saved successfully!");
+        userData.classes = classLabels;
+        localStorage.setItem("user", JSON.stringify(userData));
+      } else {
+        alert(data.error || "Failed to save classes");
+      }
+    } catch (error) {
+      console.error("Error saving classes:", error);
+      alert("An error occurred. Please try again.");
+    }
   }
 
   function clearAll() {

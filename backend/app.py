@@ -1,70 +1,59 @@
 import os
+from os import getenv
+from dotenv import load_dotenv
+
 from flask import Flask, request, jsonify
+from flask_cors import CORS, cross_origin
+from flask_jwt_extended import create_access_token, JWTManager
+
 from pymongo import MongoClient
 from pymongo.errors import DuplicateKeyError
-from pymongo import MongoClient
-from flask_jwt_extended import create_access_token
 from bson import ObjectId
-from dotenv import load_dotenv
-from os import getenv
-from flask_cors import CORS
+
 from userLogic.acct_info import User
+from matching import rank_candidates
+from messages import message_board  # (unused here, but kept since you import it)
 
-"""
-Hardcoding Database Address in Python risks:
-
-- Secrets in code/Git (usernames/passwords in the repo)
-- Merge conflicts (everyone editing the same line)
-- Brittle deploys (must change code per environment)
-- Accidental prod/dev mix-ups
-
-Using .env moves that one changing value out of code 
-so the same code runs everywhere; only the .env line differs.
-"""
-from os import getenv # allows access to environment variables
-# ASK: have to extend from the frontend file to link into the backend
-
+# ---------- setup ----------
 load_dotenv()
+
 app = Flask(__name__)
+app.config["JWT_SECRET_KEY"] = getenv("JWT_SECRET_KEY", "dev-change-me")
+jwt = JWTManager(app)
 
-CORS(app, resources={r"/*": {"origins": "*"}})
+# Be explicit about your Next.js origin and allow credentials if needed later
+CORS(
+    app,
+    resources={r"/*": {"origins": ["http://localhost:3000"]}},
+    supports_credentials=True,
+)
 
-
-
-MONGO_URI = os.getenv("MONGODB_URI")
-# Checking connection to the database
-if not MONGO_URI:
-    raise RuntimeError("MONGO_URI missing")
-print(MONGO_URI)
-
-# Connect to MongoDB
+# Mongo
+MONGO_URI = getenv("MONGODB_URI")  # set in .env
 myclient = MongoClient(MONGO_URI)
-
-# Choosing the Db
-mydb = myclient["StudyBuddies"]  # explicitly pick the DB you want
-
-
+mydb = myclient["StudyBuddies"]
 mydb.command("ping")
 users_collection = mydb["users"]
 users_collection.create_index("email", unique=True)
 
+# ---------- routes ----------
 @app.get("/")
 def home():
-    return "<p>This is where the home page will go </p>"
+    return "<p>This is where the home page will go</p>"
 
-#Sign up / Creating account page
-@app.route("/sign_up", methods=["POST"])
-def signUp():
+# Sign up
+@app.route("/sign_up", methods=["POST", "OPTIONS"])
+@cross_origin(origins=["http://localhost:3000"])
+def sign_up():
+    if request.method == "OPTIONS":
+        return ("", 204)
 
-    # Getting the data from the Frontend
     data = request.get_json(force=True) or {}
 
-    # Verify they are signing up with a ucf email
     email = data.get("email")
     if not email or not email.lower().endswith("@ucf.edu"):
         return jsonify({"error": "You must use a UCF email to sign up."}), 400
-    
-    # Get info of the user to put in the DB
+
     try:
         user = User.createUser(
             users_collection,
@@ -73,69 +62,178 @@ def signUp():
             email=data["email"],
             password=data["password"],
         )
-        # Dont want to return the password or Id
         user.pop("password_hash", None)
-        user["id"] = str(user.pop("_id"))
+        user_id = str(user.pop("_id"))
+        user["id"] = user_id
 
-        return jsonify({"message":"User was created successfully!", "user": user}), 201
+        access_token = create_access_token(identity=user_id)
+
+        return jsonify({**user, "token": access_token}), 201
+
     except DuplicateKeyError:
         return jsonify({"error": "Email already exists!"}), 400
     except ValueError as ve:
         return jsonify({"error": str(ve)}), 400
-    
-@app.post("/login")
-def login():
-    # Get JSON data from React frontend (as a dictionary)
-    data = request.get_json(force = True) or {}
 
-    # Extract email and password from the data
-    email = data.get("email") # If "email" is missing it will return none
+# Login
+@app.route("/login", methods=["POST", "OPTIONS"])
+@cross_origin(origins=["http://localhost:3000"])
+def login():
+    if request.method == "OPTIONS":
+        return ("", 204)
+
+    data = request.get_json(force=True) or {}
+    email = data.get("email")
     password = data.get("password")
 
     if not email or not password:
-        # Jsonify turns the python language into something the frontend will understand
         return jsonify({"error": "Email and password are required."}), 400
-    
-    # Verify they are login in with a ucf email
     if not email.lower().endswith("@ucf.edu"):
         return jsonify({"error": "Please use your UCF email to log in."}), 400
 
-    # Finds user in data base (MongoDB)
-    user = users_collection.find_one({"email" : email})
-
-    # Email not found
+    user = users_collection.find_one({"email": email})
     if not user:
         return jsonify({"error": "This email was not found. Please sign up first."}), 400
-    
-    # Wrong password
     if not User.verify_password(password, user["password_hash"]):
         return jsonify({"error": "Wrong password. Please try again."}), 400
-        
-    # Generate JWT token for frontend to use to authenticate the user in future requests
-    access_token = create_access_token(identity = str(user["_id"]))
-    
-    # Login successful
-    # Return user info so that the frontend (React) can personalized the UI, and store user data in local Storage to avoid making extra requests to backend for basic user info
-    return jsonify({"message": f"Login successful! Welcome back, {user['firstName']}!",
-                    "token": access_token,
-                    "user": {
-                        "firstName": user["firstName"],
-                        "lastName": user["lastName"],
-                        "email": user["email"],
-                        "id": str(user["_id"])
-                    }}), 200
 
-#testing mongo
+    access_token = create_access_token(identity=str(user["_id"]))
+    return jsonify({
+        "message": f"Login successful! Welcome back, {user['firstName']}!",
+        "token": access_token,
+        "user": {
+            "firstName": user["firstName"],
+            "lastName": user["lastName"],
+            "email": user["email"],
+            "id": str(user["_id"]),
+        },
+    }), 200
+
+# Test DB
 @app.route("/test-db")
 def test_db():
     try:
-        # Try to ping the database
         mydb.command("ping")
         return jsonify({"message": "Successfully connected to MongoDB!"}), 200
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
+# Update major
+@app.route("/update-major", methods=["POST", "OPTIONS"])
+@cross_origin(origins=["http://localhost:3000"])
+def update_major():
+    if request.method == "OPTIONS":
+        return ("", 204)
 
-if __name__ == '__main__':
-    app.run(debug= True, port=5000)
+    data = request.get_json(force=True) or {}
+    user_id = data.get("userId")
+    major = data.get("major")
 
+    if not user_id or not major:
+        return jsonify({"error": "User ID and major are required."}), 400
+
+    users_collection.update_one({"_id": ObjectId(user_id)}, {"$set": {"major": major}})
+    return jsonify({"message": "Major updated successfully!"}), 200
+
+# Update classes
+@app.route("/update-classes", methods=["POST", "OPTIONS"])
+@cross_origin(origins=["http://localhost:3000"])
+def update_classes():
+    if request.method == "OPTIONS":
+        return ("", 204)
+
+    data = request.get_json(force=True) or {}
+    user_id = data.get("userId")
+    classes = data.get("classes")
+
+    if not user_id or not classes:
+        return jsonify({"error": "User ID and classes are required."}), 400
+
+    users_collection.update_one({"_id": ObjectId(user_id)}, {"$set": {"classes": classes}})
+    return jsonify({"message": "Classes updated successfully!"}), 200
+
+# Update preferences (study_methods / collab / environment)
+@app.route("/update-preferences", methods=["POST", "OPTIONS"])
+@cross_origin(origins=["http://localhost:3000"])
+def update_preferences():
+    if request.method == "OPTIONS":
+        return ("", 204)
+
+    data = request.get_json(force=True) or {}
+    user_id = data.get("userId")
+    if not user_id:
+        return jsonify({"error": "User ID required"}), 400
+
+    update = {}
+    if isinstance(data.get("study_methods"), list):
+        update["study_methods"] = data["study_methods"]
+    if isinstance(data.get("collab"), list):
+        update["collab"] = data["collab"]
+    if isinstance(data.get("environment"), list):
+        update["environment"] = data["environment"]
+
+    if not update:
+        return jsonify({"error": "Nothing to update"}), 400
+
+    users_collection.update_one({"_id": ObjectId(user_id)}, {"$set": update})
+    return jsonify({"message": "Preferences updated"}), 200
+
+# get-matches
+@app.route("/get-matches", methods=["GET", "OPTIONS"])
+def get_matches():
+    if request.method == "OPTIONS":
+        return ("", 204)
+
+    user_id = request.args.get("userId")
+    if not user_id:
+        return jsonify({"error": "User ID is required"}), 400
+
+    try:
+        current_user = users_collection.find_one({"_id": ObjectId(user_id)})
+        if not current_user:
+            return jsonify({"error": "User not found"}), 404
+
+        # everyone else; scoring handles major/classes/methods/environment
+        potential = list(users_collection.find({"_id": {"$ne": ObjectId(user_id)}}))
+
+        me = {
+            "id": str(current_user["_id"]),
+            "major": current_user.get("major", ""),
+            "classes": current_user.get("classes", []),
+            "study_methods": current_user.get("study_methods", []),
+            "environment": current_user.get("environment", []),
+        }
+
+        candidates = [{
+            "id": str(u["_id"]),
+            "firstName": u.get("firstName", ""),
+            "lastName": u.get("lastName", ""),
+            "email": u.get("email", ""),
+            "major": u.get("major", ""),
+            "classes": u.get("classes", []),
+            "study_methods": u.get("study_methods", []),
+            "environment": u.get("environment", []),
+        } for u in potential]
+
+        ranked = rank_candidates(me, candidates, limit=50)
+
+        matches = []
+        for s in ranked:
+            ui = next((c for c in candidates if c["id"] == s["user_id"]), None)
+            if ui:
+                matches.append({
+                    "name": f"{ui['firstName']} {ui['lastName']}".strip(),
+                    "email": ui["email"],
+                    "major": ui["major"],
+                    "similarities": s["similarities"],  # count only
+                })
+
+        return jsonify(matches), 200
+
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+
+# ---------- main ----------
+if __name__ == "__main__":
+    app.run(debug=True, port=5000)
