@@ -100,7 +100,7 @@ export default function ClassSelectPage() {
       
       const classLabels = selection.map(o => o.label);
       
-      const response = await fetch("http://localhost:5000/update-classes", {
+      const response = await fetch("http://127.0.0.1:5000/update-classes", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

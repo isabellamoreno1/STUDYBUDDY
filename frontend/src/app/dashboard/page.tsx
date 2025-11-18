@@ -29,24 +29,44 @@ interface Match {
   similarities: number;
 }
 
+// what the API returns from Mongo
+interface UserApi {
+  _id: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  major: string;
+}
+
+// what is stored in React state
+interface UserData {
+  id: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  major: string;
+}
+
 export default function DashboardPage() {
-  const [userData, setUserData] = useState({ firstName: '', lastName: '', major: '', email: '' });
+  const [userData, setUserData] = useState<UserData>({id: ' ', firstName: '', lastName: '', major: '', email: '' });
   const [matches, setMatches] = useState<Match[]>([]);
   const [isLoadingMatches, setIsLoadingMatches] = useState(true);
+  const [isLoadingUser, setIsLoadingUser] = useState(true);
 
   useEffect(() => {
   const user = JSON.parse(localStorage.getItem("user") || '{}');
   setUserData(user);
   
-  // Fetch matches
+  // Fetch matches and user info 
   if (user.id) {
+    fetchUser(user.id)
     fetchMatches(user.id);
   }
 }, []);
 
 async function fetchMatches(userId: string) {
   try {
-    const response = await fetch(`http://localhost:5000/get-matches?userId=${userId}`);
+    const response = await fetch(`http://127.0.0.1:5000/get-matches?userId=${userId}`);
     const data = await response.json();
     
     if (response.ok) {
@@ -59,37 +79,35 @@ async function fetchMatches(userId: string) {
   }
 }
 
-  /*
-  useEffect(() => {
-    async function loadMatches() {
-    try {
-      // TODO: change this URL to whatever your backend uses
-      // Example options:
-      // • "http://localhost:8000/matches" (FastAPI/Flask backend)
-      // • "/api/matches" (Next.js API route / proxy)
-      const res = await fetch("http://localhost:8000/matches");
+// Fetch user data
 
-      if (!res.ok) {
-      throw new Error("Failed to fetch matches");
+  async function fetchUser(userID: string){
+    try{
+      const res = await fetch(`http://127.0.0.1:5000/user/${userID}`, {
+        method: "GET",
+        headers:{
+          "Content-Type": "application/json",
+        },
+      });
+
+      const data: UserApi= await res.json();
+      
+      if(res.ok){
+        setUserData({
+          id: data._id,
+          firstName: data.firstName,
+          lastName: data.lastName,
+          email: data.email,
+          major: data.major,
+        });
       }
 
-  const data = await res.json();
-
-  // Expecting data to be an array of matches from the backend
-  // Example shape per item: { id, name, major, score }
-  setMatches(data as Match[]);
-  } 
-  catch (err) {
-    console.error(err);
-    setError("Could not load matches from the server.");
-    } 
-  finally {
-    setIsLoading(false);
+    }catch(err){
+      console.error("Error Fetching User Profile:", err)
+    }finally{
+      setIsLoadingUser(false);
     }
   }
-  loadMatches();
-}, []);
-  */  
 
   return (
     <div className="min-h-screen bg-gradient-to-r from-[#c1cffb] to-[#b3a0ff] text-[#C1CFFB]">   
@@ -109,7 +127,7 @@ async function fetchMatches(userId: string) {
             {userData.firstName?.[0]?.toUpperCase() || 'U'}
           </div>
           <div>
-            <p className="font-semibold text-2xl text-[#c1cffb]">{userData.firstName || 'User'}</p>
+            <p className="font-semibold text-2xl text-[#c1cffb]">{userData.firstName.charAt(0).toUpperCase() + userData.firstName.slice(1) || 'User'}</p>
             <p className="text-base text-gray-300">{userData.major || 'No major selected'}</p>
           </div>
         </div>

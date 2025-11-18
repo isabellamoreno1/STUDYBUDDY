@@ -27,7 +27,7 @@ export default function MajorPage() {
         const userData = JSON.parse(localStorage.getItem("user") || "{}");
         
         // Save major to backend
-        await fetch("http://localhost:5000/update-major", {
+        await fetch("http://127.0.0.1:5000/update-major", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({

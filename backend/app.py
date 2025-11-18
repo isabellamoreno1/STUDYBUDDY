@@ -24,7 +24,7 @@ jwt = JWTManager(app)
 # Be explicit about your Next.js origin and allow credentials if needed later
 CORS(
     app,
-    resources={r"/*": {"origins": ["http://localhost:3000"]}},
+    resources={r"/*": {"origins": ["http://localhost:3000", "http://127.0.0.1:3000"]}},
     supports_credentials=True,
 )
 
@@ -230,6 +230,23 @@ def get_matches():
 
         return jsonify(matches), 200
 
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+    
+#get-user (signup page)
+@app.route("/user/<string:user_id>", methods=["GET"])
+def get_user(user_id):
+    try: 
+        user = users_collection.find_one({"_id": ObjectId(user_id)})
+        if not user:
+            return jsonify({"Error": "user not found"}), 404
+        return jsonify({
+            "_id": str(user["_id"]),
+            "firstName": user["firstName"],
+            "lastName": user["lastName"],
+            "email": user["email"],
+            "major": user["major"]
+        }), 200
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 

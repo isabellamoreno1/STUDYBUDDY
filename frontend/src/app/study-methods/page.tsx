@@ -27,7 +27,7 @@ export default function StudyMethodsPage() {
     const user = JSON.parse(localStorage.getItem("user") || "{}");
     if (!user.id) return alert("Please sign up first.");
 
-    const res = await fetch("http://localhost:5000/update-preferences", {
+    const res = await fetch("http://127.0.0.1:5000/update-preferences", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ userId: user.id, study_methods: selected }),
