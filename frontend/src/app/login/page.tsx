@@ -28,10 +28,12 @@ export default function LoginPage() {
         return;
       }
 
-      // Save the user info in localStorage so other pages like message board can access it
-      localStorage.setItem("userEmail", data.user.email);
-      localStorage.setItem("token", data.token);
-      router.push("/dashboard"); // goes to the dashboard after logging in
+      // Store the full user object for dashboard/pages that read localStorage.getItem("user")
+      const { user, token } = data;
+      localStorage.setItem("user", JSON.stringify(user)); // <-- critical
+      localStorage.setItem("token", token || "");
+      localStorage.removeItem("userEmail");               // cleanup old key
+      router.push("/dashboard");
       
     }catch(err){
       console.error(err);
