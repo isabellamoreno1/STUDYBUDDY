@@ -14,14 +14,30 @@ export default function MajorPage() {
         "Information Technology": "/classes-it",
       };
     
-      function handleNext(e: React.FormEvent) {
+      async function handleNext(e: React.FormEvent) {
         e.preventDefault();
+        
         const route = routeByMajor[major.trim()];
-        if (route) {
-          router.push(route);
-        } else {
+        if (!route) {
           alert("Please pick one of the listed majors.");
+          return;
         }
+
+        // Get user ID from localStorage
+        const userData = JSON.parse(localStorage.getItem("user") || "{}");
+        
+        // Save major to backend
+        await fetch("http://localhost:5000/update-major", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            userId: userData.id,
+            major: major.trim()
+          })
+        });
+
+        // Navigate to next page
+        router.push(route);
       }
     
   

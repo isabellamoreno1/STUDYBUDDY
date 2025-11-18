@@ -26,13 +26,38 @@ interface Match {
   name: string;
   email: string;
   major: string;
-  score: number;
+  similarities: number;
 }
 
 export default function DashboardPage() {
-  const [matches, setMatches] = useState<Match[]>([
-    {name: "Victoria", email: "vi189672@ucf.edu", major: "Computer Science", score: 92},
-  ]);
+  const [userData, setUserData] = useState({ firstName: '', lastName: '', major: '', email: '' });
+  const [matches, setMatches] = useState<Match[]>([]);
+  const [isLoadingMatches, setIsLoadingMatches] = useState(true);
+
+  useEffect(() => {
+  const user = JSON.parse(localStorage.getItem("user") || '{}');
+  setUserData(user);
+  
+  // Fetch matches
+  if (user.id) {
+    fetchMatches(user.id);
+  }
+}, []);
+
+async function fetchMatches(userId: string) {
+  try {
+    const response = await fetch(`http://localhost:5000/get-matches?userId=${userId}`);
+    const data = await response.json();
+    
+    if (response.ok) {
+      setMatches(data);
+    }
+  } catch (error) {
+    console.error("Error fetching matches:", error);
+  } finally {
+    setIsLoadingMatches(false);
+  }
+}
 
   /*
   useEffect(() => {
@@ -81,11 +106,11 @@ export default function DashboardPage() {
         {/* Avatar card */}
         <div className="bg-[#1f2235]/90 p-4 rounded-xl shadow border border-white/50 flex items-center gap-4">
           <div className="h-12 w-12 rounded-full bg-[#c1cffb] flex items-center justify-center text-black font-bold text-2xl">
-            I
+            {userData.firstName?.[0]?.toUpperCase() || 'U'}
           </div>
           <div>
-            <p className="font-semibold text-2xl text-[#c1cffb]">Isabella</p>
-            <p className="text-base text-gray-300">Computer Science Major</p>
+            <p className="font-semibold text-2xl text-[#c1cffb]">{userData.firstName || 'User'}</p>
+            <p className="text-base text-gray-300">{userData.major || 'No major selected'}</p>
           </div>
         </div>
 
@@ -143,7 +168,7 @@ export default function DashboardPage() {
                   <p className="font-medium text-lg">{m.name}</p>
                   <p className="text-base text-gray-400">{m.major}</p>
                   <p className="text-base text-gray-300">
-                    Match Score: {m.score}%
+                    {m.similarities} profile similarities
                   </p>
                 </div>
                 <Link 

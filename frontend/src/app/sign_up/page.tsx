@@ -19,7 +19,7 @@ export default function SignUpPage() {
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault(); // prevents the page to reload
   try{
-      const res = await fetch("http://127.0.0.1:5000/sign_up", {
+      const res = await fetch("http://localhost:5000/sign_up", {
         method: "POST",
         headers: {
           "Content-Type": "application/json", // Backend is taking in the JSON 
@@ -41,7 +41,14 @@ export default function SignUpPage() {
       console.log("Signup Reponse: ", data);
 
       if(res.ok){
-        alert("Account created");
+  // Save user data to localStorage
+  localStorage.setItem("user", JSON.stringify(data));
+  if (data.token) {
+    localStorage.setItem("token", data.token);
+  }
+  
+  alert("Account created");
+  router.push("/major"); // Redirect to major selection page
       }else{
         alert(data.error || "Signup FAILED")
       }

@@ -17,14 +17,49 @@ export default function Study_Preferences() {
     ];
 
     //When user clicks next
-    function handleNext(e: React.FormEvent) {
-        e.preventDefault();//prevents page from refreshing
-        //if no boxes are checked
-        if (selected.length === 0){
-            alert("Please select atleast one study environment.");
+    async function handleNext(e: React.FormEvent) {
+        e.preventDefault();
+        
+        if (selected.length === 0) {
+            alert("Please select at least one study environment.");
             return;
         }
-    }
+        
+        try {
+            const userData = JSON.parse(localStorage.getItem("user") || "{}");
+            const userId = userData.id;
+            
+            if (!userId) {
+            alert("Please log in first");
+            return;
+            }
+            
+            const response = await fetch("http://localhost:5000/update-preferences", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+                userId: userId,
+                study_methods: userData.study_methods || [],
+                collab: selected,
+                environment: selected
+            })
+            });
+            
+            const data = await response.json();
+            
+            if (response.ok) {
+            alert("Preferences saved!");
+            window.location.href = "/dashboard";
+            } else {
+            alert(data.error || "Failed to save");
+            }
+        } catch (error) {
+            console.error("Error:", error);
+            alert("An error occurred");
+        }
+        }
 
     function handleCheckBox (env:string){
         if (selected.includes(env)){//if already slected, removes from selected list
