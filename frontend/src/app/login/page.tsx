@@ -42,8 +42,8 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-r from-[#c1cffb] to-[#b3a0ff] text-[#C1CFFB]">
-      <section className= "max-w-3xl w-full bg-black px-6 py-16 text-center rounded-xl shadow-xl/30 ">
+    <div className="min-h-screen mesh-bg text-[#C1CFFB] flex items-center justify-center">
+      <section className= "max-w-3xl w-full bg-BlackLite px-6 py-16 text-center rounded-xl shadow-xl/30 ">
 
         <h1 className= "text-4xl md:text-6xl font-extrabold text-center mb-6">
            Login
@@ -74,7 +74,7 @@ export default function LoginPage() {
 
             <div className= "md:col-span-2 mt-2 flex justify-center">
             
-            <button className="bg-[#C1CFFB] text-black font-semibold px-6 py-3 hover:bg-black hover:text-[#C1CFFB] rounded-xl transition">
+            <button className="bg-[#C1CFFB] text-BlackLite font-semibold px-6 py-3 hover:bg-BlackLite hover:text-[#C1CFFB] rounded-xl transition">
               Login
             </button>
             

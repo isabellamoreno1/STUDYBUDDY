@@ -6,7 +6,7 @@ export default function SettingsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-r from-[#c1cffb] to-[#b3a0ff] text-white flex justify-center items-center p-6">
+    <div className="min-h-screen mesh-bg text-[#C1CFFB] flex items-center justify-center">
       <div className="bg-black w-full max-w-lg rounded-2xl p-8 shadow-xl border border-purple-700/40 relative">
         <h1 className="text-3xl font-bold text-center mb-6 text-[#C1CFFB]">Account Settings</h1>
 

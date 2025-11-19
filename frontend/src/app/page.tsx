@@ -6,7 +6,7 @@ export default function Home() {
   
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-r from-[#c1cffb] to-[#b3a0ff] text-[#C1CFFB]">
+    <div className="min-h-screen mesh-bg text-[#C1CFFB] flex items-center justify-center">
 
       <nav className = " flex justify-between items-center px-8 py-10 bg-white backdrop-blur-md border-b border-white/10 fixed top-0 w-full z-50 ">
 

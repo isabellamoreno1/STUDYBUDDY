@@ -110,7 +110,7 @@ async function fetchMatches(userId: string) {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-r from-[#c1cffb] to-[#b3a0ff] text-[#C1CFFB]">   
+    <div className="min-h-screen mesh-bg text-[#C1CFFB] flex items-center justify-center">   
       
       <header className="mb-12 flex justify-center">
         <div className="w-full mt-10 bg-[#1f2235]/90 border-white/50 rounded-xl shadow px-8 py-6 text-center mb-6">
@@ -233,7 +233,7 @@ async function fetchMatches(userId: string) {
             LoFi Beats for Studying
           </p>
           <a
-            href="#"
+            href="https://open.spotify.com/playlist/5faYtM27gyalez1RWtaFB6"
             className="bg-[#c1cffb] px-4 py-2 rounded-lg text-base text-black inline-block hover:bg-[#b6c4f5] shadow transition"
           >
             🎧 Listen Now
