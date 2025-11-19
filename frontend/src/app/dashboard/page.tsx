@@ -110,7 +110,7 @@ async function fetchMatches(userId: string) {
   }
 
   return (
-    <div className="min-h-screen mesh-bg text-[#C1CFFB] flex items-center justify-center">   
+    <div className="min-h-screen mesh-bg text-[#C1CFFB] grid items-center justify-center">   
       
       <header className="mb-12 flex justify-center">
         <div className="w-full mt-10 bg-[#1f2235]/90 border-white/50 rounded-xl shadow px-8 py-6 text-center mb-6">
