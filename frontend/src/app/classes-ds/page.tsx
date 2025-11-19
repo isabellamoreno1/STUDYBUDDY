@@ -1,6 +1,7 @@
 "use client"
 import { useState} from "react";
 import Select, { MultiValue } from "react-select";
+import Link from "next/link";
 
 type Course = {
   id: string;
@@ -183,6 +184,14 @@ export default function ClassSelectPage() {
           >
             Clear all
         </button>
+
+        <Link href = "/study-methods">
+          <button 
+          type = "submit"
+            className="mt-8 bg-[#C1CFFB] text-black font-semibold px-6 py-3 hover:bg-black hover:text-[#C1CFFB] rounded-xl transition flex justify-center">
+            Next
+          </button>
+        </Link>
 
         <span className="text-sm text-[#C1CFFB]/70 self-center">
           {selection.length} selected
