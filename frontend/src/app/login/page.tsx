@@ -43,7 +43,7 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen mesh-bg text-[#C1CFFB] grid items-center justify-center">
-      <section className= "max-w-3xl w-full bg-BlackLite px-6 py-16 text-center rounded-xl shadow-xl/30 ">
+      <section className= "max-w-3xl w-full bg-BlackLite px-40 py-16 text-center rounded-xl shadow-xl/30 ">
 
         <h1 className= "text-4xl md:text-6xl font-extrabold text-center mb-6">
            Login

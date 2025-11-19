@@ -234,7 +234,7 @@ def get_matches():
     except Exception as e:
         return jsonify({"error": str(e)}), 500
     
-#get-user (signup page)
+#get-user (for the dashboard)
 @app.route("/user/<string:user_id>", methods=["GET"])
 def get_user(user_id):
     try: 
