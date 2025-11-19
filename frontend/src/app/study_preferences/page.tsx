@@ -50,7 +50,7 @@ export default function Study_Preferences() {
             const data = await response.json();
             
             if (response.ok) {
-            alert("Preferences saved!");
+            // ===== REMOVED: alert("Preferences saved!"); =====
             window.location.href = "/dashboard";
             } else {
             alert(data.error || "Failed to save");

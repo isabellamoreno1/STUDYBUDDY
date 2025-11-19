@@ -7,6 +7,8 @@ interface Match {
   name: string;
   email: string;
   major: string;
+  study_methods: string[];
+  environment: string[];
   similarities: number;
 }
 
@@ -28,11 +30,20 @@ interface UserData {
   major: string;
 }
 
+interface Message {
+  sender: string;
+  recipient: string;
+  message: string;
+  timestamp: string;
+  isRead?: boolean; // optional for older messages
+}
+
 export default function DashboardPage() {
   const [userData, setUserData] = useState<UserData>({id: ' ', firstName: '', lastName: '', major: '', email: '' });
   const [matches, setMatches] = useState<Match[]>([]);
   const [isLoadingMatches, setIsLoadingMatches] = useState(true);
   const [isLoadingUser, setIsLoadingUser] = useState(true);
+   const[unreadCount, setUnreadCount] = useState(0); // getting unread count
 
   useEffect(() => {
   const user = JSON.parse(localStorage.getItem("user") || '{}');
@@ -43,6 +54,22 @@ export default function DashboardPage() {
     fetchUser(user.id)
     fetchMatches(user.id);
   }
+
+
+  if (!user.email) {
+    console.warn("[dashboard] no email, skipping unread polling");
+    return;
+  }
+
+  // 1) Fetch unread once immediately
+  fetchUnreadFromMessages(user.email);
+
+  // 2) Poll every 1 second to check for new messages
+  const interval = setInterval(() => {
+    fetchUnreadFromMessages(user.email);
+  }, 1000);
+
+  return () => clearInterval(interval);
 }, []);
 
 async function fetchMatches(userId: string) {
@@ -90,6 +117,34 @@ async function fetchMatches(userId: string) {
     }
   }
 
+  // Fetching the number of unread messages 
+  async function fetchUnreadFromMessages(email: string) {
+  try {
+    console.log("[unread] fetching messages for", email);
+    const res = await fetch("http://127.0.0.1:5000/messages");
+
+    console.log("[unread] /messages status:", res.status);
+
+    if (!res.ok) {
+      console.error("Failed to fetch messages for unread count");
+      return;
+    }
+
+    const data: Message[] = await res.json();
+
+    // Count messages *to* this user that are not read
+    const count = data.filter(
+      (m) => m.recipient === email && m.isRead === false
+    ).length;
+
+    console.log("[unread] computed unreadCount:", count);
+
+    setUnreadCount(count);
+  } catch (err) {
+    console.error("Error computing unread count from messages:", err);
+  }
+}
+
   return (
     <div className="min-h-screen mesh-bg text-[#C1CFFB] flex flex-col">   
       
@@ -118,7 +173,7 @@ async function fetchMatches(userId: string) {
           <h2 className="font-semibold text-2xl mb-2">Notifications</h2>
           <ul className="text-base text-gray-200 space-y-2">
             <li>🔔 You have {matches.length} new matches</li>
-            <li>🔔 Someone replied to your post</li> {/*  could change to # of messages*/}
+            <li>🔔 You have {unreadCount} unread messages</li> {/*  could change to # of messages*/}
             <li>🔔 Your profile is 80% complete</li>
           </ul>
         </div>
@@ -157,25 +212,62 @@ async function fetchMatches(userId: string) {
             <p className="text-[#c1cffb] text-lg">No matches yet.</p>
           )}
 
-          <div className="space-y-3">
+          <div className="space-y-4">
             {matches.map((m) => (
               <div
                 key={m.email}
-                className="bg-[#1f2235]/90 p-4 rounded-xl shadow border flex items-center justify-between"
+                className="bg-[#1f2235]/90 p-4 rounded-xl shadow border border-white/50"
               >
-                <div>
-                  <p className="font-medium text-lg">{m.name}</p>
-                  <p className="text-base text-gray-400">{m.major}</p>
-                  <p className="text-base text-gray-300">
-                    {m.similarities} profile similarities
-                  </p>
+                {/* Top row: Name, Major, Similarities, Message button */}
+                <div className="flex items-start justify-between mb-3">
+                  <div className="flex-1">
+                    <p className="font-semibold text-lg text-[#C1CFFB]">{m.name}</p>
+                    <p className="text-base text-gray-400">{m.major}</p>
+                    <p className="text-sm text-gray-300 mt-1">
+                      {m.similarities} profile similarities
+                    </p>
+                  </div>
+                  <Link 
+                    href={`/messages?with=${encodeURIComponent(m.email)}`}
+                    className="text-black bg-[#C1CFFB] px-3 py-1.5 rounded-lg text-sm font-medium hover:bg-[#b3a0ff] whitespace-nowrap ml-4"
+                  >
+                    Message
+                  </Link>
                 </div>
-                <Link 
-                 href={`/messages?with=${encodeURIComponent(m.email)}`}
-                 className="text-black bg-[#C1CFFB] px-3 py-1.5 rounded-lg text-sm font-medium hover:bg-[#b3a0ff]">
-                  Message
-                </Link>
 
+                {/* Study Methods Tags */}
+                {m.study_methods && m.study_methods.length > 0 && (
+                  <div className="mb-2">
+                    <p className="text-xs text-gray-400 mb-1">Study Methods:</p>
+                    <div className="flex flex-wrap gap-1">
+                      {m.study_methods.map((method) => (
+                        <span
+                          key={method}
+                          className="inline-block bg-[#C1CFFB]/20 text-[#C1CFFB] px-2 py-1 rounded text-xs font-medium border border-[#C1CFFB]/40"
+                        >
+                          {method}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Environment Tags */}
+                {m.environment && m.environment.length > 0 && (
+                  <div>
+                    <p className="text-xs text-gray-400 mb-1">Study Environment:</p>
+                    <div className="flex flex-wrap gap-1">
+                      {m.environment.map((env) => (
+                        <span
+                          key={env}
+                          className="inline-block bg-[#b3a0ff]/20 text-[#b3a0ff] px-2 py-1 rounded text-xs font-medium border border-[#b3a0ff]/40"
+                        >
+                          {env}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
             ))}
           </div>

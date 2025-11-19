@@ -72,6 +72,30 @@ export default function MessageBoard() {
     return () => clearInterval(interval);
   }, [recipientEmail, userEmail]);
 
+  // marking the isRead attribute to true - marking message as read
+  useEffect(() => {
+  if (!userEmail || !recipientEmail) return;
+  if (messages.length === 0) return;
+
+  // Mark messages from recipientEmail TO userEmail as read
+  async function markRead() {
+    try {
+      await fetch("http://127.0.0.1:5000/messages/mark-read", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          userEmail: userEmail,
+          otherEmail: recipientEmail,
+        }),
+      });
+    } catch (err) {
+      console.error("Failed to mark messages as read:", err);
+    }
+  }
+
+  markRead();
+}, [messages, userEmail, recipientEmail]);
+
   // Scroll to the bottom
   // const scrollToBottom = () => {
   //   messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -130,7 +154,6 @@ export default function MessageBoard() {
       console.error("Failed to fetch messages:", err);
     }
   };
-
 
     if (!recipientEmail) {
       return (
