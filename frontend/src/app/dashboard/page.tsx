@@ -186,7 +186,7 @@ async function fetchMatches(userId: string) {
           </p>
           <Link 
                  href="/messages"
-                 className="text-black bg-[#C1CFFB] px-3 py-1.5 rounded-lg text-sm font-medium hover:bg-[#b3a0ff]">
+                 className="bg-[#c1cffb] px-4 py-2 rounded-lg text-base text-black inline-block hover:bg-[#b6c4f5] shadow transition">
                   Message
                 </Link>
         </div>
@@ -277,21 +277,33 @@ async function fetchMatches(userId: string) {
       {/* ROW 3: STUDY RESOURCES + WEEKLY GOAL + PLAYLIST */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 px-6 pb-4">
         {/* Study Resources */}
-        <div className="bg-[#1f2235]/90 p-4 rounded-xl shadow border border-white/50">
+        <div className="bg-[#1f2235]/90 p-4 rounded-xl shadow border border-white/50 flex flex-col items-center justify-center text-center h-40">
           <h3 className="font-semibold text-2xl mb-2">Study Resources</h3>
-          <p className="text-base text-gray-200 mb-3">
-            Helpful links to boost your studying:
-          </p>
           <ul className="text-base text-gray-200 space-y-2">
-            <li>📘 Khan Academy</li>
-            <li>🧠 LeetCode</li>
-            <li>📝 Quizlet</li>
-            <li>📂 Your Notes Folder</li>
+            <li>
+              <a
+              href="https://leetcode.com/problemset/"
+              className="hover:text-[#c1cffb] transition"
+              >
+              LeetCode
+              </a>
+            </li>
+
+            <li>
+              <a
+              href="https://quizlet.com" 
+              target="_blank"
+              className="hover:text-[#c1cffb] transition"
+            >
+              Quizlet
+            </a>
+            </li>
+            <li>Your Notes Folder</li>
           </ul>
         </div>
 
         {/* Weekly Goal */}
-        <div className="bg-[#1f2235]/90 p-4 rounded-xl shadow border border-white/50">
+        <div className="bg-[#1f2235]/90 p-4 rounded-xl shadow border border-white/50 flex flex-col items-center justify-center text-center h-40">
           <h3 className="font-semibold text-2xl mb-3">Weekly Goal</h3>
           <p className="text-base text-gray-200 mb-2">120 / 300 minutes</p>
           <div className="w-full h-3 bg-gray-600 rounded-full overflow-hidden">
@@ -300,7 +312,7 @@ async function fetchMatches(userId: string) {
         </div>
 
         {/* Study Playlist */}
-        <div className="bg-[#1f2235]/90 p-4 rounded-xl shadow border border-white/50">
+        <div className="bg-[#1f2235]/90 p-4 rounded-xl shadow border border-white/50 flex flex-col items-center justify-center text-center h-40">
           <h3 className="font-semibold text-2xl mb-2">Study Playlist</h3>
           <p className="text-base text-gray-200 mb-3">
             LoFi Beats for Studying
@@ -309,7 +321,7 @@ async function fetchMatches(userId: string) {
             href="https://open.spotify.com/playlist/5faYtM27gyalez1RWtaFB6"
             className="bg-[#c1cffb] px-4 py-2 rounded-lg text-base text-black inline-block hover:bg-[#b6c4f5] shadow transition"
           >
-            🎧 Listen Now
+            Listen Now
           </a>
         </div>
       </div>
