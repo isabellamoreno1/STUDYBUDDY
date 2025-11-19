@@ -3,25 +3,6 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 
 
-const lavender = "#C1CFFB";
-
-
-const recommended = [
-  { id: 1, name: "Alex R.", email: "alex@ucf.edu", course: "COP 3502", overlap: "MWF 2–3pm", score: 92 },
-  { id: 2, name: "Nina P.", email: "nina@ucf.edu", course: "Discrete Math", overlap: "T/Th 10–11am", score: 88 },
-  { id: 3, name: "Sam T.", email: "sam@ucf.edu", course: "Linear Algebra", overlap: "Sat 12–2pm", score: 84 },
-];
-
-const sessions = [
-  { id: 1, title: "COP 3502 – Arrays Review", when: "Tomorrow • 5:00 PM", where: "Library 3rd Floor" },
-  { id: 2, title: "Discrete Math – Proofs", when: "Fri • 2:30 PM", where: "ENG2 102" },
-];
-
-const messages = [
-  { id: 1, from: "Nina", text: "Hey! Want to pair for HW3?", time: "2h" },
-  { id: 2, from: "Alex", text: "I can meet after class today.", time: "1d" },
-];
-
 interface Match {
   name: string;
   email: string;
@@ -110,10 +91,10 @@ async function fetchMatches(userId: string) {
   }
 
   return (
-    <div className="min-h-screen mesh-bg text-[#C1CFFB] grid items-center justify-center">   
+    <div className="min-h-screen mesh-bg text-[#C1CFFB] flex flex-col">   
       
-      <header className="mb-12 flex justify-center">
-        <div className="w-full mt-10 bg-[#1f2235]/90 border-white/50 rounded-xl shadow px-8 py-6 text-center mb-6">
+      <header className="flex justify-center">
+        <div className="w-full mt-4 bg-[#1f2235]/90 border-white/50 rounded-xl shadow px-8 py-6 text-center mb-6">
           <h1 className="text-3xl text-[#c1cffb] md:text-6xl font-extrabold tracking-tight text-center">
             Welcome back!
             </h1>
@@ -168,7 +149,7 @@ async function fetchMatches(userId: string) {
         </div>
       </div>
 
-      <div className="px-6 mb-8">
+      <div className="px-6 mb-4">
         <div className="bg-[#1f2235]/90 p-4 rounded-xl shadow border border-white/50">
           <h2 className="font-semibold text-3xl mb-3">Your Matches</h2>
 
@@ -202,7 +183,7 @@ async function fetchMatches(userId: string) {
       </div>
 
       {/* ROW 3: STUDY RESOURCES + WEEKLY GOAL + PLAYLIST */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 px-6 pb-10">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 px-6 pb-4">
         {/* Study Resources */}
         <div className="bg-[#1f2235]/90 p-4 rounded-xl shadow border border-white/50">
           <h3 className="font-semibold text-2xl mb-2">Study Resources</h3>
