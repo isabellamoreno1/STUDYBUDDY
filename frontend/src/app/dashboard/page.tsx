@@ -47,11 +47,20 @@ interface UserData {
   major: string;
 }
 
+interface Message {
+  sender: string;
+  recipient: string;
+  message: string;
+  timestamp: string;
+  isRead?: boolean; // optional for older messages
+}
+
 export default function DashboardPage() {
   const [userData, setUserData] = useState<UserData>({id: ' ', firstName: '', lastName: '', major: '', email: '' });
   const [matches, setMatches] = useState<Match[]>([]);
   const [isLoadingMatches, setIsLoadingMatches] = useState(true);
   const [isLoadingUser, setIsLoadingUser] = useState(true);
+   const[unreadCount, setUnreadCount] = useState(0); // getting unread count
 
   useEffect(() => {
   const user = JSON.parse(localStorage.getItem("user") || '{}');
@@ -62,6 +71,22 @@ export default function DashboardPage() {
     fetchUser(user.id)
     fetchMatches(user.id);
   }
+
+
+  if (!user.email) {
+    console.warn("[dashboard] no email, skipping unread polling");
+    return;
+  }
+
+  // 1) Fetch unread once immediately
+  fetchUnreadFromMessages(user.email);
+
+  // 2) Poll every 1 second to check for new messages
+  const interval = setInterval(() => {
+    fetchUnreadFromMessages(user.email);
+  }, 1000);
+
+  return () => clearInterval(interval);
 }, []);
 
 async function fetchMatches(userId: string) {
@@ -109,6 +134,34 @@ async function fetchMatches(userId: string) {
     }
   }
 
+  // Fetching the number of unread messages 
+  async function fetchUnreadFromMessages(email: string) {
+  try {
+    console.log("[unread] fetching messages for", email);
+    const res = await fetch("http://127.0.0.1:5000/messages");
+
+    console.log("[unread] /messages status:", res.status);
+
+    if (!res.ok) {
+      console.error("Failed to fetch messages for unread count");
+      return;
+    }
+
+    const data: Message[] = await res.json();
+
+    // Count messages *to* this user that are not read
+    const count = data.filter(
+      (m) => m.recipient === email && m.isRead === false
+    ).length;
+
+    console.log("[unread] computed unreadCount:", count);
+
+    setUnreadCount(count);
+  } catch (err) {
+    console.error("Error computing unread count from messages:", err);
+  }
+}
+
   return (
     <div className="min-h-screen mesh-bg text-[#C1CFFB] grid items-center justify-center">   
       
@@ -137,7 +190,7 @@ async function fetchMatches(userId: string) {
           <h2 className="font-semibold text-2xl mb-2">Notifications</h2>
           <ul className="text-base text-gray-200 space-y-2">
             <li>🔔 You have {matches.length} new matches</li>
-            <li>🔔 Someone replied to your post</li> {/*  could change to # of messages*/}
+            <li>🔔 You have {unreadCount} unread messages</li> {/*  could change to # of messages*/}
             <li>🔔 Your profile is 80% complete</li>
           </ul>
         </div>
