@@ -124,7 +124,7 @@ export default function MessageBoard() {
       );
 
       setMessages(convo); // Update the messages history in case a new message came in
-      scrollToBottom(); // Auto scroll
+      // scrollToBottom(); // Auto scroll
 
     }catch (err) {
       console.error("Failed to fetch messages:", err);
@@ -196,61 +196,4 @@ export default function MessageBoard() {
         </div>
       </div>
     );
-<<<<<<< HEAD
   }
-=======
-  }
-
-  return (
-  <div className ="min-h-screen mesh-bg text-[#C1CFFB] grid items-center justify-center">
-    {/*  chat container */}
-    <div className="flex flex-col w-full max-w-3xl h-[90vh]">
-      {/* Header of Conversation */}
-    <div className="sticky top-0 z-10">
-      <div className= "bg-gradient-to-r from-[#c1cffb] to-[#b3a0ff] py-4 mb-4 shadow-md backdrop-blur-md rounded-xl shadow-lg text-center">
-        {/* it will show the name by calling getName and if that does not work it will show the email */}
-        <h1 className="text-2xl md:text-3xl font-bold text-white">Conversation with {users.length ? getName(recipientEmail) : recipientEmail}</h1>
-      </div>
-    </div>
-
-      {/* Messages Area */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-[#1f2235]/90 rounded-xl shadow border border-white/50 mb-4">
-        {messages.map((msg, i) => (
-          <div
-            key={i}
-            className={`p-2 rounded-lg max-w-xs ${
-              msg.sender === userEmail ? "bg-[#C1CFFB] self-end text-black" : "bg-[#1f2235]/70 self-start text-[#C1CFFB]"
-            }`}
-          >
-            {/*Message Bubbles*/}
-            <span className="text-xs font-semibold">
-              {msg.sender === userEmail ? "You" : getName(msg.sender)}
-            </span>
-            <p>{msg.message}</p>
-          </div>
-        ))}
-        <div ref={messagesEndRef} />
-      </div>
-
-      {/* Input */}
-      <div className="shrink-0 flex gap-2">
-        <input
-          type="text"
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          placeholder="Type a message..."
-          className="flex-1 px-3 py-2 rounded-xl text-black placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-[#C1CFFB] bg-[#1f2235]/80"
-          onKeyDown={(e) => e.key === "Enter" && sendMessage()}
-        />
-        <button
-          onClick={sendMessage}
-          className="px-4 py-2 bg-[#C1CFFB] text-black rounded-xl hover:bg-[#b3a0ff] font-medium"
-        >
-          Send
-        </button>
-        </div>
-      </div>
-    </div>
-  );
-}
->>>>>>> 3793d1f (Improving frontend)
