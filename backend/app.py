@@ -118,6 +118,39 @@ def test_db():
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
+# ===== NEW ENDPOINT: Update user profile (firstName, lastName) =====
+@app.route("/update-profile", methods=["POST", "OPTIONS"])
+@cross_origin(origins=["http://localhost:3000"])
+def update_profile():
+    if request.method == "OPTIONS":
+        return ("", 204)
+
+    data = request.get_json(force=True) or {}
+    user_id = data.get("userId")
+    
+    if not user_id:
+        return jsonify({"error": "User ID is required"}), 400
+
+    update = {}
+    if "firstName" in data:
+        update["firstName"] = data["firstName"]
+    if "lastName" in data:
+        update["lastName"] = data["lastName"]
+    if "email" in data:
+        update["email"] = data["email"]
+
+    if not update:
+        return jsonify({"error": "Nothing to update"}), 400
+
+    try:
+        users_collection.update_one(
+            {"_id": ObjectId(user_id)}, 
+            {"$set": update}
+        )
+        return jsonify({"message": "Profile updated successfully!"}), 200
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
 # Update major
 @app.route("/update-major", methods=["POST", "OPTIONS"])
 @cross_origin(origins=["http://localhost:3000"])
@@ -225,6 +258,8 @@ def get_matches():
                     "name": f"{ui['firstName']} {ui['lastName']}".strip(),
                     "email": ui["email"],
                     "major": ui["major"],
+                    "study_methods": ui.get("study_methods", []),
+                    "environment": ui.get("environment", []),
                     "similarities": s["similarities"],  # count only
                 })
 
@@ -233,20 +268,53 @@ def get_matches():
     except Exception as e:
         return jsonify({"error": str(e)}), 500
     
-#get-user (signup page)
+# ===== FIXED ENDPOINT: get-user (settings page) =====
+# This endpoint now handles both camelCase and lowercase field names for backward compatibility
 @app.route("/user/<string:user_id>", methods=["GET"])
 def get_user(user_id):
     try: 
         user = users_collection.find_one({"_id": ObjectId(user_id)})
         if not user:
             return jsonify({"Error": "user not found"}), 404
+        
+        # ===== KEY FIX: Handle both camelCase and lowercase field names =====
+        # This ensures backward compatibility with existing database records that may have
+        # either field naming convention, while always returning data in camelCase format
+        firstName = user.get("firstName") or user.get("firstname", "")
+        lastName = user.get("lastName") or user.get("lastname", "")
+        
         return jsonify({
             "_id": str(user["_id"]),
-            "firstName": user["firstName"],
-            "lastName": user["lastName"],
+            "firstName": firstName,
+            "lastName": lastName,
             "email": user["email"],
-            "major": user["major"]
+            "major": user.get("major", ""),
+            "classes": user.get("classes", []),
+            "study_methods": user.get("study_methods", []),
+            "environment": user.get("environment", [])
         }), 200
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+# Get all users (for messages page)
+# ===== ALSO FIXED: Applied same field name handling here =====
+@app.route("/users", methods=["GET", "OPTIONS"])
+@cross_origin(origins=["http://localhost:3000", "http://127.0.0.1:3000"])
+def get_all_users():
+    if request.method == "OPTIONS":
+        return ("", 204)
+    
+    try:
+        users = list(users_collection.find({}, {"password_hash": 0}))  # Exclude password_hash
+        users_list = [
+            {
+                "firstName": user.get("firstName", "") or user.get("firstname", ""),
+                "lastName": user.get("lastName", "") or user.get("lastname", ""),
+                "email": user.get("email", ""),
+            }
+            for user in users
+        ]
+        return jsonify(users_list), 200
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 

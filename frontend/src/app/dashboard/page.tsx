@@ -26,6 +26,8 @@ interface Match {
   name: string;
   email: string;
   major: string;
+  study_methods: string[];
+  environment: string[];
   similarities: number;
 }
 
@@ -176,25 +178,62 @@ async function fetchMatches(userId: string) {
             <p className="text-[#c1cffb] text-lg">No matches yet.</p>
           )}
 
-          <div className="space-y-3">
+          <div className="space-y-4">
             {matches.map((m) => (
               <div
                 key={m.email}
-                className="bg-[#1f2235]/90 p-4 rounded-xl shadow border flex items-center justify-between"
+                className="bg-[#1f2235]/90 p-4 rounded-xl shadow border border-white/50"
               >
-                <div>
-                  <p className="font-medium text-lg">{m.name}</p>
-                  <p className="text-base text-gray-400">{m.major}</p>
-                  <p className="text-base text-gray-300">
-                    {m.similarities} profile similarities
-                  </p>
+                {/* Top row: Name, Major, Similarities, Message button */}
+                <div className="flex items-start justify-between mb-3">
+                  <div className="flex-1">
+                    <p className="font-semibold text-lg text-[#C1CFFB]">{m.name}</p>
+                    <p className="text-base text-gray-400">{m.major}</p>
+                    <p className="text-sm text-gray-300 mt-1">
+                      {m.similarities} profile similarities
+                    </p>
+                  </div>
+                  <Link 
+                    href={`/messages?with=${encodeURIComponent(m.email)}`}
+                    className="text-black bg-[#C1CFFB] px-3 py-1.5 rounded-lg text-sm font-medium hover:bg-[#b3a0ff] whitespace-nowrap ml-4"
+                  >
+                    Message
+                  </Link>
                 </div>
-                <Link 
-                 href={`/messages?with=${encodeURIComponent(m.email)}`}
-                 className="text-black bg-[#C1CFFB] px-3 py-1.5 rounded-lg text-sm font-medium hover:bg-[#b3a0ff]">
-                  Message
-                </Link>
 
+                {/* Study Methods Tags */}
+                {m.study_methods && m.study_methods.length > 0 && (
+                  <div className="mb-2">
+                    <p className="text-xs text-gray-400 mb-1">Study Methods:</p>
+                    <div className="flex flex-wrap gap-1">
+                      {m.study_methods.map((method) => (
+                        <span
+                          key={method}
+                          className="inline-block bg-[#C1CFFB]/20 text-[#C1CFFB] px-2 py-1 rounded text-xs font-medium border border-[#C1CFFB]/40"
+                        >
+                          {method}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Environment Tags */}
+                {m.environment && m.environment.length > 0 && (
+                  <div>
+                    <p className="text-xs text-gray-400 mb-1">Study Environment:</p>
+                    <div className="flex flex-wrap gap-1">
+                      {m.environment.map((env) => (
+                        <span
+                          key={env}
+                          className="inline-block bg-[#b3a0ff]/20 text-[#b3a0ff] px-2 py-1 rounded text-xs font-medium border border-[#b3a0ff]/40"
+                        >
+                          {env}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
             ))}
           </div>
