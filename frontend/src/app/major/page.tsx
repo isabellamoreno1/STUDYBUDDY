@@ -7,6 +7,7 @@ export default function MajorPage() {
     const router = useRouter();
     const [major, setMajor] = useState("");
 
+    // ===== FIXED: Only 4 majors to match backend and settings page =====
     const routeByMajor: Record<string, string> = {
         "Computer Science": "/classes-cs",
         "Computer Engineering": "/classes-ce",
@@ -64,11 +65,12 @@ export default function MajorPage() {
                 placeholder = "Start typing your major..."
                 className = "mt-2 text-[#C1CFFB] placeholder-[#C1CFFB]/60 bg-transparent border border-[#C1CFFB]/30 px-3 py-3 rounded-lg focus:ring-2 focus:ring-[#C1CFFB] outline-none"/>
             
+            {/* ===== FIXED: Only 4 majors to match backend ===== */}
             <datalist id = "majors">
             <option value="Computer Science" />
             <option value="Computer Engineering" />
-            <option value="Information Technology" />
             <option value="Data Science" />
+            <option value="Information Technology" />
             </datalist>
         </label>
 

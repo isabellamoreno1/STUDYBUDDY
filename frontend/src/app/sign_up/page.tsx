@@ -47,7 +47,7 @@ export default function SignUpPage() {
         localStorage.setItem("token", data.token);
       }
       
-      alert("Account created");
+      // ✅ REMOVED: alert("Account created");
       router.push("/major"); // Redirect to major selection page
           }else{
             alert(data.error || "Signup FAILED")
