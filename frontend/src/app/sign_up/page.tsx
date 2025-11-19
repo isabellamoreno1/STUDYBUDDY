@@ -61,7 +61,7 @@ export default function SignUpPage() {
 
   
   return (
-    <div className="min-h-screen mesh-bg text-[#C1CFFB] flex items-center justify-center">
+    <div className="min-h-screen mesh-bg text-[#C1CFFB] grid items-center justify-center">
       <section className= "max-w-3xl w-full bg-black px-6 py-16 text-center rounded-xl shadow-xl/30 ">
 
         <h1 className= "text-4xl md:text-6xl font-extrabold text-center mb-6">

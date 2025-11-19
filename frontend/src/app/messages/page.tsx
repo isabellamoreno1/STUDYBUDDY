@@ -144,7 +144,7 @@ export default function MessageBoard() {
   }
 
   return (
-  <div className ="min-h-screen mesh-bg text-[#C1CFFB] flex items-center justify-center">
+  <div className ="min-h-screen mesh-bg text-[#C1CFFB] grid items-center justify-center">
     <div className="sticky top-0 z-10 bg-gradient-to-r from-[#c1cffb] to-[#b3a0ff] py-4 mb-4 shadow-md text-center">
       <div className="text-3x1 front-bold"></div>
       {/* it will show the name by calling getName and if that does not work it will show the email */}
