@@ -2,16 +2,9 @@ import Image from "next/image";
 import Link from "next/link";
 
 export default function Home() {
-  
-  
 
   return (
     <div className="min-h-screen mesh-bg text-[#C1CFFB] flex items-center justify-center">
-
-      <nav className = " flex justify-between items-center px-8 py-10 bg-white backdrop-blur-md border-b border-white/10 fixed top-0 w-full z-50 ">
-
-      </nav>
-
 
       <section className= "max-w-3xl w-full bg-black px-6 py-16 text-center rounded-xl shadow-xl/30 ">
 

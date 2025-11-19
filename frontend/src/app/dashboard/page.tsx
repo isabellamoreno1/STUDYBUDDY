@@ -136,8 +136,8 @@ async function fetchMatches(userId: string) {
         <div className="bg-[#1f2235]/90 p-4 rounded-xl shadow border border-white/50">
           <h2 className="font-semibold text-2xl mb-2">Notifications</h2>
           <ul className="text-base text-gray-200 space-y-2">
-            <li>🔔 You have 2 new matches</li>
-            <li>🔔 Someone replied to your post</li>
+            <li>🔔 You have {matches.length} new matches</li>
+            <li>🔔 Someone replied to your post</li> {/*  could change to # of messages*/}
             <li>🔔 Your profile is 80% complete</li>
           </ul>
         </div>
