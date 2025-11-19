@@ -20,6 +20,7 @@ load_dotenv()
 app = Flask(__name__)
 app.config["JWT_SECRET_KEY"] = getenv("JWT_SECRET_KEY", "dev-change-me")
 jwt = JWTManager(app)
+app.register_blueprint(message_board)
 
 # Be explicit about your Next.js origin and allow credentials if needed later
 CORS(

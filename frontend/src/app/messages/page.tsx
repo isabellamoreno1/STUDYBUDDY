@@ -35,13 +35,20 @@ export default function MessageBoard() {
   };
 
   // Load logged-in user and recipient from local storage
-  useEffect(function() {
-    const storedEmail = localStorage.getItem("userEmail"); //Reads user email
-    if (storedEmail) setUserEmail(storedEmail); // If we find the email we store it
+  useEffect(() => {
+    const storedUser = localStorage.getItem("user");
+    if (storedUser) {
+      const parsed = JSON.parse(storedUser);
+      if (parsed.email) {
+        setUserEmail(parsed.email);
+      }
+    }
 
     const storedRecipient = localStorage.getItem("recipientEmail");
     if(storedRecipient) setRecipientEmail(storedRecipient);
-    }, []);
+    
+    if (searchRecipient) setRecipientEmail(searchRecipient);
+  }, []);
 
   // Load all users so we can match the email to a name
   useEffect(() => {

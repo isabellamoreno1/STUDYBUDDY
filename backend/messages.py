@@ -13,8 +13,10 @@ message_board = Blueprint('messages', __name__)
 
 # Connect to Mongo using URI in .env
 client = MongoClient(os.getenv("MONGODB_URI"))
-db = client.get_default_database() # gets the default database specified in the URI
+#db = client.get_default_database() # gets the default database specified in the URI
+db = client["StudyBuddies"]
 messages = db["messages"] # gets the messages collection (table) where the messages are stored
+users_collection = db["users"]
 
 # Get all messages
 @message_board.get("/messages")
