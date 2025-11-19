@@ -296,8 +296,7 @@ async function fetchMatches(userId: string) {
               className="hover:text-[#c1cffb] transition"
             >
               Quizlet
-            </a>
-            </li>
+            </a></li>
             <li>Your Notes Folder</li>
           </ul>
         </div>

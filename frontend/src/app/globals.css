@@ -17,10 +17,7 @@
     radial-gradient(circle at 70% 35%, rgba(150, 70, 255, 1) 0%, rgba(150, 70, 255, 0.95) 55%, transparent 80%),
     radial-gradient(circle at 50% 35%, rgba(205, 197, 215, 0.4) 0%, rgba(205, 197, 215, 0.25) 35%, transparent 60%);
 
-  background-color: #f3efd8;
-  background-size: 1600px 1200px;
-  background-repeat: no-repeat;
-  background-position: center top;
+
 }
 
 
