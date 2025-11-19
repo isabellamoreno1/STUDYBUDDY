@@ -312,9 +312,20 @@ export default function SettingsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-r from-[#c1cffb] to-[#b3a0ff] text-white flex justify-center items-center p-6">
-      <div className="bg-black w-full max-w-2xl rounded-2xl p-8 shadow-xl border border-purple-700/40">
-        <h1 className="text-3xl font-bold text-center mb-8 text-[#C1CFFB]">Account Settings</h1>
+    <div className="min-h-screen mesh-bg text-[#C1CFFB] grid items-center justify-center">
+      <div className="bg-black w-full max-w-lg rounded-2xl p-8 shadow-xl border border-purple-700/40 relative">
+        <h1 className="text-3xl font-bold text-center mb-6 text-[#C1CFFB]">Account Settings</h1>
+
+        <form onSubmit={handleSave} className="flex flex-col space-y-4">
+          {/* Input area for FIRST NAME */}
+          <div>
+            <label className="block mb-1 text-sm text-[#C1CFFB]">First Name</label>
+            <input
+              type="text"
+              className="w-full p-2 rounded-lg bg-black border border-[#C1CFFB] text-[#C1CFFB]"
+              placeholder="Enter your first name"
+            />
+          </div>
 
         <form onSubmit={handleSave} className="flex flex-col space-y-6">
           

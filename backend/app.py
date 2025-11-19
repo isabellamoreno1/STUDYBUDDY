@@ -20,6 +20,7 @@ load_dotenv()
 app = Flask(__name__)
 app.config["JWT_SECRET_KEY"] = getenv("JWT_SECRET_KEY", "dev-change-me")
 jwt = JWTManager(app)
+app.register_blueprint(message_board)
 
 # Be explicit about your Next.js origin and allow credentials if needed later
 CORS(
@@ -268,8 +269,7 @@ def get_matches():
     except Exception as e:
         return jsonify({"error": str(e)}), 500
     
-# ===== FIXED ENDPOINT: get-user (settings page) =====
-# This endpoint now handles both camelCase and lowercase field names for backward compatibility
+#get-user (for the dashboard)
 @app.route("/user/<string:user_id>", methods=["GET"])
 def get_user(user_id):
     try: 

@@ -1,6 +1,7 @@
 "use client"
 import { useState} from "react";
 import Select, { MultiValue } from "react-select";
+import Link from "next/link";
 
 type Course = {
   id: string;
@@ -159,7 +160,7 @@ const customStyles = {
 };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-r from-[#c1cffb] to-[#b3a0ff] text-[#C1CFFB]">
+    <div className="min-h-screen mesh-bg text-[#C1CFFB] grid items-center justify-center">
       <section className="max-w-3xl w-full bg-black px-6 py-16 text-center rounded-xl shadow-xl/30">
         <h1 className="text-4xl font-extrabold mb-8">
           Select Your Class
@@ -190,6 +191,14 @@ const customStyles = {
           >
             Clear all
         </button>
+
+        <Link href = "/study-methods">
+          <button 
+          type = "submit"
+            className="mt-8 bg-[#C1CFFB] text-black font-semibold px-6 py-3 hover:bg-black hover:text-[#C1CFFB] rounded-xl transition flex justify-center">
+            Next
+          </button>
+        </Link>
 
         <span className="text-sm text-[#C1CFFB]/70 self-center">
           {selection.length} selected

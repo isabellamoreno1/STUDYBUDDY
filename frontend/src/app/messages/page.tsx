@@ -35,13 +35,20 @@ export default function MessageBoard() {
   };
 
   // Load logged-in user and recipient from local storage
-  useEffect(function() {
-    const storedEmail = localStorage.getItem("userEmail"); //Reads user email
-    if (storedEmail) setUserEmail(storedEmail); // If we find the email we store it
+  useEffect(() => {
+    const storedUser = localStorage.getItem("user");
+    if (storedUser) {
+      const parsed = JSON.parse(storedUser);
+      if (parsed.email) {
+        setUserEmail(parsed.email);
+      }
+    }
 
     const storedRecipient = localStorage.getItem("recipientEmail");
     if(storedRecipient) setRecipientEmail(storedRecipient);
-    }, []);
+    
+    if (searchRecipient) setRecipientEmail(searchRecipient);
+  }, []);
 
   // Load all users so we can match the email to a name
   useEffect(() => {
@@ -65,10 +72,34 @@ export default function MessageBoard() {
     return () => clearInterval(interval);
   }, [recipientEmail, userEmail]);
 
+  // marking the isRead attribute to true - marking message as read
+  useEffect(() => {
+  if (!userEmail || !recipientEmail) return;
+  if (messages.length === 0) return;
+
+  // Mark messages from recipientEmail TO userEmail as read
+  async function markRead() {
+    try {
+      await fetch("http://127.0.0.1:5000/messages/mark-read", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          userEmail: userEmail,
+          otherEmail: recipientEmail,
+        }),
+      });
+    } catch (err) {
+      console.error("Failed to mark messages as read:", err);
+    }
+  }
+
+  markRead();
+}, [messages, userEmail, recipientEmail]);
+
   // Scroll to the bottom
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  };
+  // const scrollToBottom = () => {
+  //   messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  // };
 
   // Runs when the user clicks send
   const sendMessage = async () => {
@@ -84,7 +115,7 @@ export default function MessageBoard() {
     // Adds message to UI
     setMessages((prev) => [...prev, newMessage]);
     setText("");
-    scrollToBottom();
+    //scrollToBottom();
 
     try{
       const res = await fetch("http://127.0.0.1:5000/messages", {
@@ -117,69 +148,75 @@ export default function MessageBoard() {
       );
 
       setMessages(convo); // Update the messages history in case a new message came in
-      scrollToBottom(); // Auto scroll
+      // scrollToBottom(); // Auto scroll
 
     }catch (err) {
       console.error("Failed to fetch messages:", err);
     }
   };
 
-  // What shows when no conversation is selected (Will be changed later)
-  if (!recipientEmail) {
+    if (!recipientEmail) {
+      return (
+        <div className="min-h-screen bg-gradient-to-r from-[#c1cffb] to-[#b3a0ff] text-[#C1CFFB] flex flex-col items-center justify-center p-6">
+          <div className="bg-[#1f2235]/90 p-6 rounded-xl shadow border border-white/50 text-center">
+            <h1 className="text-2xl font-bold mb-2">No conversation selected</h1>
+            <p>Select a user from your matches to start chatting.</p>
+          </div>
+        </div>
+      );
+    }
+  
     return (
-      <div className="min-h-screen bg-gradient-to-r from-[#c1cffb] to-[#b3a0ff] text-[#C1CFFB] flex flex-col items-center justify-center p-6">
-      <div className="bg-[#1f2235]/90 p-6 rounded-xl shadow border border-white/50 text-center">
-        <h1 className="text-2xl font-bold mb-2">No conversation selected</h1>
-        <p>Select a user from your matches to start chatting.</p>
+      // Change to h-screen and make it a flex column container
+      <div className="h-screen flex flex-col mesh-bg text-[#C1CFFB] p-4"> 
+        
+        {/* Header - Stays at the top */}
+        <div className="flex-shrink-0 bg-gradient-to-r from-[#c1cffb] to-[#b3a0ff] py-4 shadow-md text-center rounded-xl mb-4">
+          {/* it will show the name by calling getName and if that does not work it will show the email */}
+          <h1 className="text-3xl font-bold text-black">Conversation with {users.length ? getName(recipientEmail) : recipientEmail}</h1>
+        </div>
+  
+        {/* Messages Area - Takes up all available space and is scrollable */}
+        <div className="flex-1 overflow-y-auto space-y-3 bg-[#1f2235]/90 rounded-xl shadow border border-white/50 p-4 mb-4">
+          {messages.map((msg, i) => (
+            <div
+              key={i}
+              // Use flex to align messages to the end of their container (for right alignment)
+              className={`flex ${msg.sender === userEmail ? "justify-end" : "justify-start"}`}
+            >
+              <div
+                className={`p-2 rounded-xl w-64 ${
+                  msg.sender === userEmail ? "bg-[#C1CFFB] text-black" : "bg-[#1f2235]/70 text-[#C1CFFB]"
+                }`}
+              >
+                {/*Message Bubbles*/}
+                <span className="text-xs font-semibold">
+                  {msg.sender === userEmail ? "You" : getName(msg.sender)}
+                </span>
+                <p>{msg.message}</p>
+              </div>
+            </div>
+          ))}
+          <div ref={messagesEndRef} />
+        </div>
+  
+        {/* Input - Stays fixed at the bottom, using flex-shrink-0 prevents it from shrinking */}
+        <div className="flex-shrink-0 flex gap-2">
+          <input
+            type="text"
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            placeholder="Type a message..."
+            className="flex-1 px-3 py-2 rounded-xl text-black placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-[#C1CFFB] bg-white" // white for better visibility
+            onKeyDown={(e) => e.key === "Enter" && sendMessage()}
+          />
+          <button
+            onClick={sendMessage}
+            className="px-4 py-2 bg-[#C1CFFB] text-black rounded-xl hover:bg-[#b3a0ff] font-medium"
+          >
+            Send
+          </button>
         </div>
       </div>
     );
   }
-
-  return (
-  <div className ="flex flex-col h-screen bg-gradient-to-r from-[#c1cffb] to-[#b3a0ff] text-black">
-    <div className="sticky top-0 z-10 bg-gradient-to-r from-[#c1cffb] to-[#b3a0ff] py-4 mb-4 shadow-md text-center">
-      <div className="text-3x1 front-bold"></div>
-      {/* it will show the name by calling getName and if that does not work it will show the email */}
-      <h1 className="text-3xl font-bold">Conversation with {users.length ? getName(recipientEmail) : recipientEmail}</h1>
-      </div>
-
-      {/* Messages Area */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-[#1f2235]/90 rounded-xl shadow border border-white/50 mb-4">
-        {messages.map((msg, i) => (
-          <div
-            key={i}
-            className={`p-2 rounded-lg max-w-xs ${
-              msg.sender === userEmail ? "bg-[#C1CFFB] self-end text-black" : "bg-[#1f2235]/70 self-start text-[#C1CFFB]"
-            }`}
-          >
-            {/*Message Bubbles*/}
-            <span className="text-xs font-semibold">
-              {msg.sender === userEmail ? "You" : getName(msg.sender)}
-            </span>
-            <p>{msg.message}</p>
-          </div>
-        ))}
-        <div ref={messagesEndRef} />
-      </div>
-
-      {/* Input */}
-      <div className="flex gap-2">
-        <input
-          type="text"
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          placeholder="Type a message..."
-          className="flex-1 px-3 py-2 rounded-xl text-black placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-[#C1CFFB] bg-[#1f2235]/80"
-          onKeyDown={(e) => e.key === "Enter" && sendMessage()}
-        />
-        <button
-          onClick={sendMessage}
-          className="px-4 py-2 bg-[#C1CFFB] text-black rounded-xl hover:bg-[#b3a0ff] font-medium"
-        >
-          Send
-        </button>
-      </div>
-    </div>
-  );
-}

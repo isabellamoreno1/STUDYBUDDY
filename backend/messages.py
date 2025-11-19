@@ -13,8 +13,10 @@ message_board = Blueprint('messages', __name__)
 
 # Connect to Mongo using URI in .env
 client = MongoClient(os.getenv("MONGODB_URI"))
-db = client.get_default_database() # gets the default database specified in the URI
+#db = client.get_default_database() # gets the default database specified in the URI
+db = client["StudyBuddies"]
 messages = db["messages"] # gets the messages collection (table) where the messages are stored
+users_collection = db["users"]
 
 # Get all messages
 @message_board.get("/messages")
@@ -27,6 +29,47 @@ def get_messages():
 def get_users():
     all_users = list(db.users.find({}, {"_id": 0, "firstName": 1, "lastName": 1, "email": 1}))
     return jsonify(all_users) # Returns user info for a given email so later we can show their name on screen
+
+# Getting number of unread messages
+@message_board.get("/users/<string:email>/unread-count")
+def get_unread_count(email):
+    count = messages.count_documents({
+        "recipient": email,
+        "isRead": False
+    })
+
+    return jsonify({
+        "email":email,
+        "unReadCount": count,
+        "hasUnread": count > 0,
+    }), 200
+
+@message_board.post("/messages/mark-read")
+def mark_messages_read():
+    data = request.get_json() or {}
+    user_email = data.get("userEmail")
+    other_email = data.get("otherEmail")
+
+    if not user_email or not other_email:
+        return jsonify({"error": "userEmail and otherEmail are required"}), 400
+
+    # Mark messages FROM other_email TO user_email as read
+    # Searching for the specific message in the DB and changing the isRead attribute
+    result = messages.update_many(
+        {
+            "sender": other_email,
+            "recipient": user_email,
+            "isRead": False,
+        },
+        {"$set": {"isRead": True}},
+    )
+
+    print(
+        f"[mark-read] user={user_email}, other={other_email}, modified={result.modified_count}"
+    )
+
+    return jsonify({"ok": True, "updated": result.modified_count}), 200
+
 
 # Add new message
 @message_board.post("/messages")
@@ -46,7 +89,8 @@ def add_messages():
         "sender": data["sender"], # email of the sender
         "recipient": data["recipient"], # email of the recipient
         "message": data["message"], # the text message
-        "timestamp": datetime.now(timezone.utc).isoformat() # stores the message time in universal UTC format
+        "timestamp": datetime.now(timezone.utc).isoformat(), # stores the message time in universal UTC format
+        "isRead": False, # default: user has not read the messages (implemented for notifications)
     }
 
     result = messages.insert_one(msg) # Stores the message into MongoDB
