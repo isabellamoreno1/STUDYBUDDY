@@ -108,7 +108,7 @@ export default function ClassSelectPage() {
       const data = await response.json();
       
       if (response.ok) {
-        alert("Classes saved successfully!");
+        // ===== REMOVED: alert("Classes saved successfully!"); =====
         userData.classes = classLabels;
         localStorage.setItem("user", JSON.stringify(userData));
       } else {
