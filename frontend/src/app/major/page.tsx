@@ -1,90 +1,103 @@
-"use client"
+"use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
+const MAJORS = [
+  "Computer Science",
+  "Computer Engineering",
+  "Data Science",
+  "Information Technology",
+] as const;
+
+type Major = (typeof MAJORS)[number];
+
+const routeByMajor: Record<Major, string> = {
+  "Computer Science": "/classes-cs",
+  "Computer Engineering": "/classes-ce",
+  "Data Science": "/classes-ds",
+  "Information Technology": "/classes-it",
+};
 
 export default function MajorPage() {
-    const router = useRouter();
-    const [major, setMajor] = useState("");
+  const router = useRouter();
+  const [major, setMajor] = useState<Major | null>(null);
 
-    // ===== FIXED: Only 4 majors to match backend and settings page =====
-    const routeByMajor: Record<string, string> = {
-        "Computer Science": "/classes-cs",
-        "Computer Engineering": "/classes-ce",
-        "Data Science": "/classes-ds",
-        "Information Technology": "/classes-it",
-      };
-    
-      async function handleNext(e: React.FormEvent) {
-        e.preventDefault();
-        
-        const route = routeByMajor[major.trim()];
-        if (!route) {
-          alert("Please pick one of the listed majors.");
-          return;
-        }
+  async function handleNext(e: React.FormEvent) {
+    e.preventDefault();
 
-        // Get user ID from localStorage
-        const userData = JSON.parse(localStorage.getItem("user") || "{}");
-        
-        // Save major to backend
-        await fetch("http://127.0.0.1:5000/update-major", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            userId: userData.id,
-            major: major.trim()
-          })
-        });
+    if (!major) {
+      alert("Please pick one of the listed majors.");
+      return;
+    }
 
-        // Navigate to next page
-        router.push(route);
+    const route = routeByMajor[major];
+
+    try {
+      const userData = JSON.parse(localStorage.getItem("user") || "{}");
+
+      if (!userData.id) {
+        alert("Please log in first");
+        return;
       }
-    
-  
+
+      await fetch("http://127.0.0.1:5000/update-major", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          userId: userData.id,
+          major,
+        }),
+      });
+
+      router.push(route);
+    } catch (err) {
+      console.error("Error saving major:", err);
+      router.push(route); // still go forward
+    }
+  }
+
   return (
     <div className="min-h-screen mesh-bg text-[#C1CFFB] grid items-center justify-center">
-      <section className= "max-w-3xl w-full bg-[#1f2235] px-40 py-20 text-center rounded-xl shadow-xl/30 ">
-
-        <h1 className= "text-4xl font-extrabold mb-8">
-           What is your major?
+      <section className="w-full max-w-3xl rounded-3xl bg-black/70 border border-white/10 px-8 py-16 text-center shadow-2xl backdrop-blur">
+        <h1 className="text-4xl font-extrabold mb-8">
+          What is your major?
         </h1>
 
+        <form onSubmit={handleNext} className="mt-8 space-y-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-left">
+            {MAJORS.map((m) => (
+              <label
+                key={m}
+                className={`cursor-pointer rounded-xl border px-4 py-3 text-sm font-semibold transition
+                  ${
+                    major === m
+                      ? "border-[#C1CFFB] bg-[#C1CFFB]/15"
+                      : "border-white/10 hover:border-[#C1CFFB]/60 hover:bg-white/5"
+                  }`}
+              >
+                <input
+                  type="radio"
+                  name="major"
+                  value={m}
+                  className="sr-only"
+                  checked={major === m}
+                  onChange={() => setMajor(m)}
+                />
+                {m}
+              </label>
+            ))}
+          </div>
 
-        <form 
-          onSubmit = {handleNext}
-          className="grid grid-cols-1 md:grid-cols-2 gap-6 text-left mt-10">
-        
-        <label className="text-[#C1CFFB] font-semibold text-sm flex flex-col md:col-span-2">
-            
-            <input
-                list = "majors"
-                name = "major"
-                id = "major"
-                onChange={(e) => setMajor(e.target.value)}
-                placeholder = "Start typing your major..."
-                className = "mt-2 text-[#C1CFFB] placeholder-[#C1CFFB]/60 bg-transparent border border-[#C1CFFB]/30 px-3 py-3 rounded-lg focus:ring-2 focus:ring-[#C1CFFB] outline-none"/>
-            
-            {/* ===== FIXED: Only 4 majors to match backend ===== */}
-            <datalist id = "majors">
-            <option value="Computer Science" />
-            <option value="Computer Engineering" />
-            <option value="Data Science" />
-            <option value="Information Technology" />
-            </datalist>
-        </label>
-
-            <div className= "md:col-span-2 mt-2 flex justify-center">
-                <button 
-                  type = "submit"
-                  className="bg-[#C1CFFB] text-black font-semibold px-6 py-3 hover:bg-black hover:text-[#C1CFFB] rounded-xl transition">
-                Next
-                </button>
-            </div>
-         
+          <div className="mt-4 flex justify-center">
+            <button
+              type="submit"
+              className="bg-[#C1CFFB] text-black font-semibold px-6 py-3 hover:bg-black hover:text-[#C1CFFB] rounded-xl transition"
+            >
+              Next
+            </button>
+          </div>
         </form>
-        
-      </section>  
+      </section>
     </div>
   );
 }

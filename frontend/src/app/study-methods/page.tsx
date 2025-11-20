@@ -47,20 +47,20 @@ export default function StudyMethodsPage() {
 
   return (
     <div className="min-h-screen mesh-bg text-[#C1CFFB] grid items-center justify-center">
-      <section className="max-w-3xl w-full bg-[#1f2235] px-6 py-16 text-center rounded-xl shadow-xl/30">
+      <section className="w-full max-w-3xl rounded-3xl bg-black/70 border border-white/10 px-8 py-16 text-center shadow-2xl backdrop-blur">
         <h1 className="text-4xl font-extrabold mb-8">What study methods do you use?</h1>
 
         <form onSubmit={handleNext} className="grid gap-5 text-left">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {METHODS.map((m) => (
-              <label key={m} className="flex items-center space-x-7">
+              <label key={m} className="flex items-center space-x-4">
                 <input
                   type="checkbox"
                   checked={selected.includes(m)}
                   onChange={() => toggle(m)}
-                  className="w-8 h-8 border border-[#C1CFFB]/50 rounded focus:ring-2 focus:ring-[#C1CFFB]"
+                  className="w-6 h-6 border border-[#C1CFFB]/50 rounded focus:ring-2 focus:ring-[#C1CFFB]"
                 />
-                <span className="text-2xl font-medium text-[#C1CFFB]">{m}</span>
+                <span className="text-xl font-medium text-[#C1CFFB]">{m}</span>
               </label>
             ))}
           </div>

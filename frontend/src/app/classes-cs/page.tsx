@@ -140,7 +140,7 @@ const customStyles = {
 
   return (
     <div className="min-h-screen mesh-bg text-[#C1CFFB] grid items-center justify-center">
-      <section className="max-w-3xl w-full bg-[#1f2235] px-40 py-20 text-center rounded-xl shadow-xl/30">
+      <section className="w-full max-w-3xl rounded-3xl bg-black/70 border border-white/10 px-8 py-16 text-center shadow-2xl backdrop-blur">
         <h1 className="text-4xl font-extrabold mb-8">
           Select Your Class
         </h1>
@@ -162,6 +162,13 @@ const customStyles = {
           onClick={handleSave}
         >
           Save Class
+        </button>
+        <button
+          className = "mt-8 bg-[#C1CFFB] text-black font-semibold px-6 py-3 hover:bg-black hover:text-[#C1CFFB] rounded-xl transition flex justify-center"
+          onClick={clearAll}
+          disabled={selection.length === 0}
+          >
+            Clear all
         </button>
 
         <Link href = "/study-methods">

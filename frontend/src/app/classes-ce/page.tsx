@@ -134,7 +134,7 @@ const customStyles = {
     color: "black",
     fontWeight: 500,
   }),
-  // the “x” on each pill
+  // the "x" on each pill
   multiValueRemove: (base: any) => ({
     ...base,
     color: "black",
@@ -163,7 +163,7 @@ const customStyles = {
         />
         </div>
 
-      <div className = "mt-6 flex flex-wrap gap-3">
+      <div className = "mt-6 flex gap-3 justify-center">
         <button
           className="mt-8 bg-[#C1CFFB] text-black font-semibold px-6 py-3 hover:bg-black hover:text-[#C1CFFB] rounded-xl transition"
           onClick={handleSave}
@@ -179,7 +179,7 @@ const customStyles = {
           </button>
         </Link>
 
-        <span className="text-sm text-[#C1CFFB]/70 self-baseline-last">
+        <span className="text-sm text-[#C1CFFB]/70 self-center">
           {selection.length} selected
         </span>
 

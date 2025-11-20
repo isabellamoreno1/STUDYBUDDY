@@ -1,8 +1,9 @@
 "use client"
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 
 export default function Study_Preferences() {
-
+    const router = useRouter();
     const [selected, setSelected] = useState<string[]>([]);
 
     //All the study environment options
@@ -50,8 +51,8 @@ export default function Study_Preferences() {
             const data = await response.json();
             
             if (response.ok) {
-            // ===== REMOVED: alert("Preferences saved!"); =====
-            window.location.href = "/dashboard";
+            // ===== UPDATED: Redirect to zodiac page instead of dashboard =====
+            router.push("/zodiac");
             } else {
             alert(data.error || "Failed to save");
             }
@@ -73,7 +74,7 @@ export default function Study_Preferences() {
 
     return (
         <div className="min-h-screen mesh-bg text-[#C1CFFB] grid items-center justify-center">
-            <section className = "max-w-3xl w-full bg-[#1f2235] px-6 py-16 text-center rounded-xl shadow-xl/30 ">
+      <section className="w-full max-w-3xl rounded-3xl bg-black/70 border border-white/10 px-8 py-16 text-center shadow-2xl backdrop-blur">
                 <h1 className= "text-4xl font-extrabold mb-8">
                     What type of study environment do you prefer?
                 </h1>
@@ -88,7 +89,7 @@ export default function Study_Preferences() {
                                 checked = {selected.includes(env)}
                                 onChange={()=> handleCheckBox(env)}
                                 className = "w-8 h-8 border border-[#C1CFFB]/50 rounded focus:ring-2 focus:ring-[#C1CFFB]"/>
-                            <span className="text-2xl font-medium text-[#C1CFFB]">{env}</span>
+                            <span className="text-2xl font-mediu text-[#C1CFFB]">{env}</span>
                         </label>
                     ))}
                     </div>
