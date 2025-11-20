@@ -10,6 +10,8 @@ interface UserData {
   classes: string[];
   study_methods: string[];
   environment: string[];
+  zodiac: string;
+  mbti: string;
 }
 
 const STUDY_METHODS = [
@@ -32,7 +34,6 @@ const ENVIRONMENTS = [
   "Library",
 ];
 
-// ===== FIXED: Unique course names (no duplicates) matching class pages format =====
 const AVAILABLE_COURSES = [
   // Core classes
   "BSC 2010C - Biology I",
@@ -41,6 +42,9 @@ const AVAILABLE_COURSES = [
   "CHM 2046 - Chemistry Fundamentals II",
   "PHY 2048C - Physics I with Calculus",
   "PHY 2049C - Physics II with Calculus",
+  "MAC 1105C - College Algebra",
+  "MAC 1140 - Pre-Calculus Algebra",
+  "MAC 1114C - College Trigonometry",
   "MAC 2311C - Calculus I",
   "MAC 2312 - Calculus II",
   "MAC 2313 - Calculus III",
@@ -48,8 +52,13 @@ const AVAILABLE_COURSES = [
   "MAS 3105 - Matrix & Linear Algebra",
   "MAS 3106 - Linear Algebra",
   "STA 2023 - Statistical Methods I",
+  "STA 3032 - Probability & Statistics for Engineers",
   "ENC 3241 - Technical Writing",
-  // Computer Science
+  "ENC 3250 - Professional Writing",
+  "ECO 2013 - Macroeconomics",
+  "PSY 2012 - General Psychology",
+
+  // Computer Science courses
   "COP 3223C - Intro to Programming with C",
   "COP 2500C - Concepts in Computer Science",
   "COP 3502C - Computer Science I",
@@ -60,36 +69,91 @@ const AVAILABLE_COURSES = [
   "CDA 3103 - Computer Logic & Organization",
   "CIS 3360 - Security in Computing",
   "COP 4331C - Processes for Object-Oriented Software Development",
-  // Computer Engineering (unique to CE)
-  "EGN 3211 - Circuits I",
-  "EGN 3212 - Circuits II",
-  "EGN 3311 - Logic Design",
-  "EGN 3321 - Computer Architecture",
-  "CDA 3101 - Computer Organization",
-  // Data Science (unique to DS)
-  "STA 4321 - Introduction to Probability",
-  "STA 4322 - Introduction to Statistics",
+
+  // Computer Engineering courses
+  "EGS 1006C - Intro to Engineering",
+  "EGN 1007C - Engineering Concepts and Methods",
+  "CDA 3103C - Computer Logic and Organization",
+  "CDA 4203C - Computer Architecture",
+  "EEL 3004C - Linear Circuits I",
+  "EEL 3123C - Linear Circuits II",
+  "EEL 3211 - Basic Signals and Systems",
+  "EEL 4742C - Embedded Systems",
+  "EEL 4768 - Computer Networks",
+  "EEL 3801C - Computer Organization",
+  "CDA 4630 - Embedded Systems Design",
+  "CDA 4410 - Computer Architecture & Organization II",
+  "CDA 4253 - Digital Design Fundamentals",
+
+  // Data Science courses
+  "STA 4163 - Statistical Methods II",
+  "STA 4164 - Statistical Methods III",
+  "STA 4241 - Statistical Learning",
+  "STA 4364 - Statistical Foundations of DS & AI I",
+  "STA 4365 - Statistical Foundations of DS & AI II",
+  "STA 4724 - Big Data Analytics Methods",
+  "STA 4852 - Applied Time Series",
+  "MAP 4112 - Mathematical Foundations for ML & AI",
   "COP 4283 - Data Science Programming",
-  "STA 4504 - Bayesian Statistics",
-  "MAP 4413 - Numerical Analysis",
-  // Information Technology (unique to IT)
+  "CAP 4611 - Algorithms for Machine Learning",
+  "CDA 4203 - Computer Architecture",
+  "CIS 4340 - Data Management Technology",
+  "ISC 4241 - Data Science I",
+  "ISC 4242 - Data Science II",
+  "ISC 4551 - Data Graphics and Visualization",
+  "ISC 4311 - Predictive Analytics",
+  "ISC 4323C - Praxis for Data Science",
+  "MHF 3302 - Logic and Proof",
+  "ESI 4312 - Deterministic Methods for Operations Research",
+
+  // Information Technology courses
   "CIS 3003 - Fundamentals of Information Technology",
+  "CAP 3104 - Human-Computer Interaction",
+  "CNT 3004 - Computer Network Concepts",
+  "CNT 4603 - System Administration and Maintenance",
+  "CNT 4703C - Network Laboratory",
+  "CNT 4714 - Enterprise Computing",
+  "CIS 4004 - Web-Based Information Technology",
+  "CIS 4524 - Managing IT Integration",
+  "COP 4910 - Frontiers in Information Technology",
+  "CGS 3269 - Computer Architecture Concepts",
+  "CGS 3763 - Operating System Concepts",
+  "CGS 2545C - Database Concepts",
+  "PHI 3626 - Ethics in Science and Technology",
+  "CIS 3921 - Careers in IT",
   "CIS 3362 - Cryptography and Information Security",
   "CIS 4361 - Secure Operating Systems and Administration",
   "CIS 4364 - Cyber Defense Analysis",
-  "CNT 3004 - Computer Network Concepts",
-  "CNT 4703 - Design & Implementation of Comp Comm Network",
-  // General
+
+  // General options
   "Technical Elective",
   "Other",
-];
+].sort((a, b) => {
+  const specialIds = ["Technical Elective", "Other"];
+  const aSpecial = specialIds.includes(a);
+  const bSpecial = specialIds.includes(b);
+  if (aSpecial && !bSpecial) return 1;
+  if (!aSpecial && bSpecial) return -1;
+  return a.localeCompare(b);
+});
 
-// ===== FIXED: Only 4 majors to match backend =====
 const AVAILABLE_MAJORS = [
   "Computer Science",
   "Computer Engineering",
   "Data Science",
   "Information Technology",
+];
+
+const ZODIAC_SIGNS = [
+  "Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo",
+  "Libra", "Scorpio", "Sagittarius", "Capricorn", "Aquarius", "Pisces"
+];
+
+const MBTI_TYPES = [
+  "INTJ", "INTP", "ENTJ", "ENTP",
+  "INFJ", "INFP", "ENFJ", "ENFP",
+  "ISTJ", "ISFJ", "ESTJ", "ESFJ",
+  "ISTP", "ISFP", "ESTP", "ESFP"
 ];
 
 export default function SettingsPage() {
@@ -102,6 +166,8 @@ export default function SettingsPage() {
     classes: [],
     study_methods: [],
     environment: [],
+    zodiac: "",
+    mbti: "",
   });
 
   const [loading, setLoading] = useState(true);
@@ -110,13 +176,12 @@ export default function SettingsPage() {
   const [emailTouched, setEmailTouched] = useState(false);
   const [saveMessage, setSaveMessage] = useState(false);
 
-  // Load user data on mount
   useEffect(() => {
     const loadUserData = async () => {
       try {
         const token = localStorage.getItem("token");
         const userStr = localStorage.getItem("user");
-        
+
         let storedUserId = "";
         if (userStr) {
           try {
@@ -135,16 +200,13 @@ export default function SettingsPage() {
 
         setUserId(storedUserId);
 
-        console.log("Fetching user data for ID:", storedUserId);
         const res = await fetch(`http://127.0.0.1:5000/user/${storedUserId}`);
-        
         if (!res.ok) {
           console.error("Failed to fetch, status:", res.status);
           throw new Error("Failed to fetch user data");
         }
 
         const data = await res.json();
-        console.log("Backend returned:", data);
 
         const newUserData = {
           firstName: data.firstName || "",
@@ -154,9 +216,10 @@ export default function SettingsPage() {
           classes: Array.isArray(data.classes) ? data.classes : [],
           study_methods: Array.isArray(data.study_methods) ? data.study_methods : [],
           environment: Array.isArray(data.environment) ? data.environment : [],
+          zodiac: data.zodiac || "",
+          mbti: data.mbti || "",
         };
 
-        console.log("Setting state to:", newUserData);
         setUserData(newUserData);
       } catch (err) {
         console.error("Error loading user data:", err);
@@ -168,7 +231,6 @@ export default function SettingsPage() {
     loadUserData();
   }, [router]);
 
-  // Email validation
   const validateEmail = (email: string) => {
     if (!email.toLowerCase().endsWith("@ucf.edu")) {
       setEmailError("Email must be a UCF email (@ucf.edu)");
@@ -178,7 +240,6 @@ export default function SettingsPage() {
     return true;
   };
 
-  // Handle input changes - just update state, no saving
   const handleInputChange = (field: keyof UserData, value: string | string[]) => {
     const updatedData = { ...userData, [field]: value };
     setUserData(updatedData);
@@ -189,14 +250,12 @@ export default function SettingsPage() {
     }
   };
 
-  // Add class
   const addClass = (course: string) => {
     if (!userData.classes.includes(course)) {
       setUserData({ ...userData, classes: [...userData.classes, course] });
     }
   };
 
-  // Remove class
   const removeClass = (course: string) => {
     setUserData({
       ...userData,
@@ -204,7 +263,6 @@ export default function SettingsPage() {
     });
   };
 
-  // Toggle study method
   const toggleStudyMethod = (method: string) => {
     setUserData({
       ...userData,
@@ -214,7 +272,6 @@ export default function SettingsPage() {
     });
   };
 
-  // Toggle environment
   const toggleEnvironment = (env: string) => {
     setUserData({
       ...userData,
@@ -224,15 +281,11 @@ export default function SettingsPage() {
     });
   };
 
-  // Handle Save Changes button - save to backend and show message
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    
-    try {
-      console.log("Saving data:", userData);
 
-      // Update profile (firstName, lastName, email)
-      const profileRes = await fetch("http://127.0.0.1:5000/update-profile", {
+    try {
+      await fetch("http://127.0.0.1:5000/update-profile", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -242,26 +295,17 @@ export default function SettingsPage() {
           email: userData.email,
         }),
       });
-      console.log("Profile update response:", profileRes.status);
-      if (!profileRes.ok) {
-        throw new Error("Failed to update profile");
-      }
 
-      // Update major
-      if (userData.major) {
-        const majorRes = await fetch("http://127.0.0.1:5000/update-major", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            userId,
-            major: userData.major,
-          }),
-        });
-        console.log("Major update response:", majorRes.status);
-      }
+      await fetch("http://127.0.0.1:5000/update-major", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          userId,
+          major: userData.major,
+        }),
+      });
 
-      // Update classes
-      const classRes = await fetch("http://127.0.0.1:5000/update-classes", {
+      await fetch("http://127.0.0.1:5000/update-classes", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -269,10 +313,8 @@ export default function SettingsPage() {
           classes: userData.classes,
         }),
       });
-      console.log("Classes update response:", classRes.status);
 
-      // Update preferences (study methods and environment)
-      const prefRes = await fetch("http://127.0.0.1:5000/update-preferences", {
+      await fetch("http://127.0.0.1:5000/update-preferences", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -280,13 +322,11 @@ export default function SettingsPage() {
           study_methods: userData.study_methods,
           collab: [],
           environment: userData.environment,
+          zodiac: userData.zodiac,
+          mbti: userData.mbti,
         }),
       });
-      console.log("Preferences update response:", prefRes.status);
 
-      console.log("All data saved successfully");
-      
-      // Show message
       setSaveMessage(true);
       setTimeout(() => setSaveMessage(false), 3000);
     } catch (err) {
@@ -295,7 +335,6 @@ export default function SettingsPage() {
     }
   };
 
-  // Handle logout
   const handleLogout = () => {
     localStorage.removeItem("token");
     localStorage.removeItem("user");
@@ -312,55 +351,58 @@ export default function SettingsPage() {
   }
 
   return (
-    <div className="min-h-screen mesh-bg text-[#C1CFFB] grid items-center justify-center">
-      <div className="bg-black w-full max-w-lg rounded-2xl p-8 shadow-xl border border-purple-700/40 relative">
-        <h1 className="text-3xl font-bold text-center mb-6 text-[#C1CFFB]">Account Settings</h1>
+    <div className="min-h-screen mesh-bg text-[#C1CFFB] grid items-center justify-center px-4 py-10">
+      <div className="w-full max-w-3xl rounded-3xl bg-black/70 border border-white/10 px-6 py-8 md:px-10 md:py-10 shadow-2xl backdrop-blur">
+        <h1 className="text-3xl md:text-4xl font-bold text-center mb-8 text-[#C1CFFB]">
+          Account Settings
+        </h1>
 
-        <form onSubmit={handleSave} className="flex flex-col space-y-6">
-          
+        <form onSubmit={handleSave} className="flex flex-col space-y-6 text-sm md:text-base">
           {/* PERSONAL INFO SECTION */}
           <div className="border-b border-purple-700/40 pb-6">
             <h2 className="text-xl font-semibold text-[#C1CFFB] mb-4">Personal Information</h2>
 
             {/* First Name */}
             <div className="mb-4">
-              <label className="block mb-2 text-sm text-[#C1CFFB]">First Name</label>
+              <label className="block mb-2 text-xs md:text-sm text-[#C1CFFB]">First Name</label>
               <input
                 type="text"
                 value={userData.firstName}
                 onChange={(e) => handleInputChange("firstName", e.target.value)}
-                className="w-full p-2 rounded-lg bg-black border border-[#C1CFFB] text-[#C1CFFB]"
+                className="w-full px-3 py-2 rounded-lg bg-black/40 border border-[#C1CFFB]/40 text-[#C1CFFB] placeholder-[#C1CFFB]/60 focus:outline-none focus:ring-2 focus:ring-[#C1CFFB]/60"
                 placeholder="Enter your first name"
               />
             </div>
 
             {/* Last Name */}
             <div className="mb-4">
-              <label className="block mb-2 text-sm text-[#C1CFFB]">Last Name</label>
+              <label className="block mb-2 text-xs md:text-sm text-[#C1CFFB]">Last Name</label>
               <input
                 type="text"
                 value={userData.lastName}
                 onChange={(e) => handleInputChange("lastName", e.target.value)}
-                className="w-full p-2 rounded-lg bg-black border border-[#C1CFFB] text-[#C1CFFB]"
+                className="w-full px-3 py-2 rounded-lg bg-black/40 border border-[#C1CFFB]/40 text-[#C1CFFB] placeholder-[#C1CFFB]/60 focus:outline-none focus:ring-2 focus:ring-[#C1CFFB]/60"
                 placeholder="Enter your last name"
               />
             </div>
 
             {/* Email */}
             <div className="mb-4">
-              <label className="block mb-2 text-sm text-[#C1CFFB]">Email</label>
+              <label className="block mb-2 text-xs md:text-sm text-[#C1CFFB]">Email</label>
               <input
                 type="email"
                 value={userData.email}
                 onChange={(e) => handleInputChange("email", e.target.value)}
                 onBlur={() => validateEmail(userData.email)}
-                className={`w-full p-2 rounded-lg bg-black border text-[#C1CFFB] ${
-                  emailError ? "border-red-500" : "border-[#C1CFFB]"
+                className={`w-full px-3 py-2 rounded-lg bg-black/40 border text-[#C1CFFB] placeholder-[#C1CFFB]/60 focus:outline-none focus:ring-2 focus:ring-[#C1CFFB]/60 ${
+                  emailError ? "border-red-500" : "border-[#C1CFFB]/40"
                 }`}
                 placeholder="Enter your UCF email"
               />
               {emailError && <p className="text-red-400 text-xs mt-1">{emailError}</p>}
-              {!emailError && emailTouched && <p className="text-green-400 text-xs mt-1">✓ Valid email</p>}
+              {!emailError && emailTouched && (
+                <p className="text-green-400 text-xs mt-1">✓ Valid email</p>
+              )}
             </div>
           </div>
 
@@ -370,11 +412,11 @@ export default function SettingsPage() {
 
             {/* Major Dropdown */}
             <div className="mb-4">
-              <label className="block mb-2 text-sm text-[#C1CFFB]">Major</label>
+              <label className="block mb-2 text-xs md:text-sm text-[#C1CFFB]">Major</label>
               <select
                 value={userData.major}
                 onChange={(e) => handleInputChange("major", e.target.value)}
-                className="w-full p-2 rounded-lg bg-black border border-[#C1CFFB] text-[#C1CFFB]"
+                className="w-full px-3 py-2 rounded-lg bg-black/40 border border-[#C1CFFB]/40 text-[#C1CFFB] focus:outline-none focus:ring-2 focus:ring-[#C1CFFB]/60"
               >
                 <option value="">Select a major</option>
                 {AVAILABLE_MAJORS.map((maj) => (
@@ -387,16 +429,15 @@ export default function SettingsPage() {
 
             {/* Courses with Add/Remove */}
             <div className="mb-4">
-              <label className="block mb-2 text-sm text-[#C1CFFB]">Courses</label>
-              
-              {/* Current Courses */}
-              <div className="mb-3 p-3 rounded-lg bg-black/50 border border-[#C1CFFB]/30 min-h-10">
+              <label className="block mb-2 text-xs md:text-sm text-[#C1CFFB]">Courses</label>
+
+              <div className="mb-3 p-3 rounded-lg bg-black/40 border border-[#C1CFFB]/30 min-h-10">
                 {userData.classes.length > 0 ? (
                   <div className="flex flex-wrap gap-2">
                     {userData.classes.map((course) => (
                       <div
                         key={course}
-                        className="bg-[#C1CFFB]/20 text-[#C1CFFB] px-3 py-1 rounded-lg flex items-center gap-2 text-sm"
+                        className="bg-[#C1CFFB]/15 text-[#C1CFFB] px-3 py-1 rounded-lg flex items-center gap-2 text-xs md:text-sm"
                       >
                         {course}
                         <button
@@ -410,11 +451,10 @@ export default function SettingsPage() {
                     ))}
                   </div>
                 ) : (
-                  <p className="text-gray-400 text-sm">No courses added yet</p>
+                  <p className="text-gray-400 text-xs md:text-sm">No courses added yet</p>
                 )}
               </div>
 
-              {/* Add Course Dropdown */}
               <select
                 onChange={(e) => {
                   if (e.target.value) {
@@ -422,15 +462,17 @@ export default function SettingsPage() {
                     e.target.value = "";
                   }
                 }}
-                className="w-full p-2 rounded-lg bg-black border border-[#C1CFFB] text-[#C1CFFB]"
+                className="w-full px-3 py-2 rounded-lg bg-black/40 border border-[#C1CFFB]/40 text-[#C1CFFB] focus:outline-none focus:ring-2 focus:ring-[#C1CFFB]/60"
                 defaultValue=""
               >
                 <option value="">+ Add a course</option>
-                {AVAILABLE_COURSES.filter((c) => !userData.classes.includes(c)).map((course) => (
-                  <option key={course} value={course}>
-                    {course}
-                  </option>
-                ))}
+                {AVAILABLE_COURSES.filter((c) => !userData.classes.includes(c)).map(
+                  (course) => (
+                    <option key={course} value={course}>
+                      {course}
+                    </option>
+                  )
+                )}
               </select>
             </div>
           </div>
@@ -445,7 +487,7 @@ export default function SettingsPage() {
                     type="checkbox"
                     checked={userData.study_methods.includes(method)}
                     onChange={() => toggleStudyMethod(method)}
-                    className="w-5 h-5 border border-[#C1CFFB]/50 rounded"
+                    className="w-5 h-5 border border-[#C1CFFB]/50 rounded bg-black/40"
                   />
                   <span className="text-sm text-[#C1CFFB]">{method}</span>
                 </label>
@@ -454,7 +496,7 @@ export default function SettingsPage() {
           </div>
 
           {/* STUDY ENVIRONMENT SECTION */}
-          <div className="pb-6">
+          <div className="border-b border-purple-700/40 pb-6">
             <h2 className="text-xl font-semibold text-[#C1CFFB] mb-4">Study Environment</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               {ENVIRONMENTS.map((env) => (
@@ -463,7 +505,7 @@ export default function SettingsPage() {
                     type="checkbox"
                     checked={userData.environment.includes(env)}
                     onChange={() => toggleEnvironment(env)}
-                    className="w-5 h-5 border border-[#C1CFFB]/50 rounded"
+                    className="w-5 h-5 border border-[#C1CFFB]/50 rounded bg-black/40"
                   />
                   <span className="text-sm text-[#C1CFFB]">{env}</span>
                 </label>
@@ -471,7 +513,49 @@ export default function SettingsPage() {
             </div>
           </div>
 
-          {/* SAVE MESSAGE - Only shows when Save Changes is clicked */}
+          {/* PERSONALITY SECTION */}
+          <div className="pb-6">
+            <h2 className="text-xl font-semibold text-[#C1CFFB] mb-4">Personality (Optional)</h2>
+
+            {/* Zodiac Sign */}
+            <div className="mb-4">
+              <label className="block mb-2 text-xs md:text-sm text-[#C1CFFB]">
+                Zodiac Sign
+              </label>
+              <select
+                value={userData.zodiac}
+                onChange={(e) => handleInputChange("zodiac", e.target.value)}
+                className="w-full px-3 py-2 rounded-lg bg-black/40 border border-[#C1CFFB]/40 text-[#C1CFFB] focus:outline-none focus:ring-2 focus:ring-[#C1CFFB]/60"
+              >
+                <option value="">Select your zodiac sign</option>
+                {ZODIAC_SIGNS.map((sign) => (
+                  <option key={sign} value={sign}>
+                    {sign}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {/* MBTI Type */}
+            <div className="mb-4">
+              <label className="block mb-2 text-xs md:text-sm text-[#C1CFFB]">
+                MBTI Personality Type
+              </label>
+              <select
+                value={userData.mbti}
+                onChange={(e) => handleInputChange("mbti", e.target.value)}
+                className="w-full px-3 py-2 rounded-lg bg-black/40 border border-[#C1CFFB]/40 text-[#C1CFFB] focus:outline-none focus:ring-2 focus:ring-[#C1CFFB]/60"
+              >
+                <option value="">Select your MBTI type</option>
+                {MBTI_TYPES.map((type) => (
+                  <option key={type} value={type}>
+                    {type}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
           {saveMessage && (
             <div className="text-center text-[#b3a0ff] text-sm font-medium">
               ✓ Changes saved
@@ -479,10 +563,10 @@ export default function SettingsPage() {
           )}
 
           {/* BUTTONS */}
-          <div className="flex gap-3">
+          <div className="flex gap-3 pt-2">
             <button
               type="submit"
-              className="flex-1 bg-[#C1CFFB] hover:bg-[#b3a0ff] text-black font-semibold p-2 rounded-lg transition"
+              className="flex-1 bg-[#C1CFFB] hover:bg-[#b3a0ff] text-black font-semibold py-2 rounded-lg transition"
             >
               Save Changes
             </button>
@@ -490,7 +574,7 @@ export default function SettingsPage() {
             <button
               type="button"
               onClick={handleLogout}
-              className="flex-1 bg-[#C1CFFB] hover:bg-[#b3a0ff] text-black font-semibold p-2 rounded-lg transition"
+              className="flex-1 bg-[#C1CFFB] hover:bg-[#b3a0ff] text-black font-semibold py-2 rounded-lg transition"
             >
               Logout
             </button>
