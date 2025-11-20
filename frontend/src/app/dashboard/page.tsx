@@ -267,6 +267,40 @@ async function fetchMatches(userId: string) {
     (m) => !conversationEmails.includes(m.email)
   );
 
+  const [goals, setGoals] = useState<{ text: string; completed: boolean }[]>([]);
+  const [newGoal, setNewGoal] = useState("");
+
+  useEffect(() => {
+    const savedGoals = localStorage.getItem("weeklyGoals");
+    if (savedGoals) setGoals(JSON.parse(savedGoals));
+  }, []);
+
+  useEffect(() => {
+    localStorage.setItem("weeklyGoals", JSON.stringify(goals));
+  }, [goals]);
+
+  function addGoal() {
+    if (!newGoal.trim()) return;
+  
+    setGoals([...goals, { text: newGoal.trim(), completed: false }]);
+    setNewGoal("");
+  }
+  
+  function toggleGoal(index: number) {
+    const updated = [...goals];
+    updated[index].completed = !updated[index].completed;
+    setGoals(updated);
+  }
+  
+  function removeGoal(index: number) {
+    const updated = [...goals];
+    updated.splice(index, 1);
+    setGoals(updated);
+  }
+  
+
+
+
 
   return (
     <div className="min-h-screen mesh-bg text-[#C1CFFB] flex flex-col">   
@@ -445,23 +479,23 @@ async function fetchMatches(userId: string) {
       </div>
     </div>
 
-      {/* ROW 3: STUDY RESOURCES + WEEKLY GOAL + PLAYLIST */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 px-6 pb-4">
-        {/* Study Resources */}
-        <div className="bg-[#1f2235]/90 p-4 rounded-xl shadow border border-white/50 flex flex-col items-center justify-center text-center h-40">
-          <h3 className="font-semibold text-2xl mb-2">Study Resources</h3>
-          <ul className="text-base text-gray-200 space-y-2">
-            <li>
-              <a
-              href="https://leetcode.com/problemset/"
-              className="hover:text-[#c1cffb] transition"
-              >
-              LeetCode
-              </a>
-            </li>
+    {/* ROW 3: STUDY RESOURCES + WEEKLY GOAL + PLAYLIST */}
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 px-30 mb-3">
+     
+      <div className="bg-[#1f2235]/90 p-4 rounded-xl shadow border border-white/50 flex flex-col items-center justify-center text-center h-40">
+        <h3 className="font-semibold text-2xl mb-2">Study Resources</h3>
+        <ul className="text-base text-gray-200 space-y-2">
+          <li>
+            <a
+             href="https://leetcode.com/problemset/"
+            className="hover:text-[#c1cffb] transition"
+            >
+            LeetCode
+            </a>
+          </li>
 
-            <li>
-              <a
+          <li>
+            <a
               href="https://quizlet.com" 
               target="_blank"
               className="hover:text-[#c1cffb] transition"
@@ -472,14 +506,56 @@ async function fetchMatches(userId: string) {
           </ul>
         </div>
 
-        {/* Weekly Goal */}
-        <div className="bg-[#1f2235]/90 p-4 rounded-xl shadow border border-white/50 flex flex-col items-center justify-center text-center h-40">
-          <h3 className="font-semibold text-2xl mb-3">Weekly Goal</h3>
-          <p className="text-base text-gray-200 mb-2">120 / 300 minutes</p>
-          <div className="w-full h-3 bg-gray-600 rounded-full overflow-hidden">
-            <div className="h-full bg-[#c1cffb] w-[40%]" />
-          </div>
-        </div>
+    {/* Weekly Study Goals */}
+    <div className="bg-[#1f2235]/90 p-4 rounded-xl shadow border border-white/50 flex flex-col text-center h-auto">
+      <h3 className="font-semibold text-2xl mb-3">Weekly Study Goals</h3>
+
+      <div className="space-y-2 mb-4">
+        {goals.map((goalItem, index) => (
+        <div
+          key={index}
+          className="flex items-center justify-between bg-[#2a2d3e] px-3 py-2 rounded-lg"
+        >
+        <label className="flex items-center gap-2 text-left w-full">
+          <input
+            type="checkbox"
+            checked={goalItem.completed}
+            onChange={() => toggleGoal(index)}
+            className="h-5 w-5 rounded border-gray-400"
+          />
+          <span className={`${goalItem.completed ? "line-through text-gray-400" : ""}`}>
+            {goalItem.text}
+          </span>
+        </label>
+
+        <button
+          onClick={() => removeGoal(index)}
+          className="text-red-400 hover:text-red-300 ml-3"
+        >
+          ×
+        </button>
+      </div>
+    ))}
+  </div>
+
+    {/* Add New Goal */}
+    <div className="flex gap-2">
+      <input
+        type="text"
+        placeholder="Add new study goal..."
+        className="w-full bg-[#2a2d3e] text-white px-3 py-2 rounded-lg"
+        value={newGoal}
+        onChange={(e) => setNewGoal(e.target.value)}
+      />
+
+      <button
+        onClick={addGoal}
+        className="bg-[#c1cffb] text-black px-4 py-2 rounded-lg font-medium hover:bg-[#b6c4f5]"
+      >
+        Add
+      </button>
+    </div>
+  </div>
 
         {/* Study Playlist */}
         <div className="bg-[#1f2235]/90 p-4 rounded-xl shadow border border-white/50 flex flex-col items-center justify-center text-center h-40">
