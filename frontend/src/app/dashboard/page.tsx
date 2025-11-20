@@ -38,13 +38,49 @@ interface Message {
   isRead?: boolean; // optional for older messages
 }
 
+interface ConversationSummary {
+  otherEmail: string;
+  unreadCount: number;
+}
+
+
+// fallback formatter if we don't find a user for an email
+function displayNameFromEmail(email: string): string {
+  const [localPart] = email.split("@");
+  if (!localPart) return email;
+
+  return localPart
+    .replace(/\./g, " ")
+    .split(" ")
+    .filter(Boolean)
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(" ");
+}
+
+// look up first+last name from users list, or fall back to email-based label
+function getNameFromEmail(email: string, users: UserApi[]): string {
+  const u = users.find((user) => user.email === email);
+  if (!u) return displayNameFromEmail(email);
+  return `${u.firstName} ${u.lastName}`;
+}
+
 export default function DashboardPage() {
   const [userData, setUserData] = useState<UserData>({id: ' ', firstName: '', lastName: '', major: '', email: '' });
   const [matches, setMatches] = useState<Match[]>([]);
   const [isLoadingMatches, setIsLoadingMatches] = useState(true);
   const [isLoadingUser, setIsLoadingUser] = useState(true);
-   const[unreadCount, setUnreadCount] = useState(0); // getting unread count
 
+  const[unreadCount, setUnreadCount] = useState(0); // getting unread count
+  const [conversationEmails, setConversationEmails] = useState<string[]>([]);
+  const [conversations, setConversations] = useState<ConversationSummary[]>([]);
+
+  // Getting all the users in the system
+  const [users, setUsers] = useState<UserApi[]>([]);
+
+
+// -- POLLING DATA ---
+
+  // Loading User and Match 
   useEffect(() => {
   const user = JSON.parse(localStorage.getItem("user") || '{}');
   setUserData(user);
@@ -54,7 +90,8 @@ export default function DashboardPage() {
     fetchUser(user.id)
     fetchMatches(user.id);
   }
-
+  
+  fetchUsersList();
 
   if (!user.email) {
     console.warn("[dashboard] no email, skipping unread polling");
@@ -72,6 +109,21 @@ export default function DashboardPage() {
   return () => clearInterval(interval);
 }, []);
 
+// Poll message 
+useEffect(() => {
+  if (!userData.email) return;
+
+  fetchMessageSummary(userData.email);
+
+  const interval = setInterval(() => {
+    fetchMessageSummary(userData.email);
+  }, 5000);
+
+  return () => clearInterval(interval);
+}, [userData.email]);
+
+
+// --- HELPER FUNCTIONS  --- 
 async function fetchMatches(userId: string) {
   try {
     const response = await fetch(`http://127.0.0.1:5000/get-matches?userId=${userId}`);
@@ -117,7 +169,7 @@ async function fetchMatches(userId: string) {
     }
   }
 
-  // Fetching the number of unread messages 
+  // Fetching the number of unread messages + conversations from /messages
   async function fetchUnreadFromMessages(email: string) {
   try {
     console.log("[unread] fetching messages for", email);
@@ -132,18 +184,89 @@ async function fetchMatches(userId: string) {
 
     const data: Message[] = await res.json();
 
-    // Count messages *to* this user that are not read
-    const count = data.filter(
-      (m) => m.recipient === email && m.isRead === false
-    ).length;
+   // 1) unread messages TO this user
+      const unread = data.filter(
+        (m) => m.recipient === email && m.isRead === false
+      ).length;
+      setUnreadCount(unread);
 
-    console.log("[unread] computed unreadCount:", count);
+      // 2) everyone this user has had a conversation with + unread per person
+      const convMap = new Map<string, { unreadCount: number }>();
 
-    setUnreadCount(count);
-  } catch (err) {
-    console.error("Error computing unread count from messages:", err);
-  }
+      data.forEach((m) => {
+        if (m.sender !== email && m.recipient !== email) return;
+
+        const other = m.sender === email ? m.recipient : m.sender;
+        const current = convMap.get(other) || { unreadCount: 0 };
+
+        if (m.recipient === email && m.isRead === false) {
+          current.unreadCount += 1;
+        }
+
+        convMap.set(other, current);
+      });
+
+      const convList: ConversationSummary[] = Array.from(
+        convMap.entries()
+      ).map(([otherEmail, { unreadCount }]) => ({
+        otherEmail,
+        unreadCount,
+      }));
+
+      setConversations(convList);
+      setConversationEmails(convList.map((c) => c.otherEmail));
+    } catch (err) {
+      console.error("Error computing message summary:", err);
+    }
 }
+
+  async function fetchMessageSummary(email: string) {
+    try {
+      const res = await fetch("http://127.0.0.1:5000/messages");
+      if (!res.ok) {
+        console.error("Failed to fetch messages for summary");
+        return;
+      }
+
+      const data: Message[] = await res.json();
+
+      // 1) unread messages TO this user
+      const unread = data.filter(
+        (m) => m.recipient === email && m.isRead === false
+      ).length;
+      setUnreadCount(unread);
+
+      // 2) everyone this user has had a conversation with
+      const convSet = new Set<string>();
+      data.forEach((m) => {
+        if (m.sender === email) convSet.add(m.recipient);
+        if (m.recipient === email) convSet.add(m.sender);
+      });
+      setConversationEmails(Array.from(convSet));
+    } catch (err) {
+      console.error("Error computing message summary:", err);
+    }
+  }
+
+  async function fetchUsersList() {
+    try {
+      const res = await fetch("http://127.0.0.1:5000/users");
+      if (!res.ok) {
+        console.error("Failed to fetch users");
+        return;
+      }
+      const data: UserApi[] = await res.json();
+      setUsers(data);               // <-- populate users[]
+    } catch (err) {
+      console.error("Error fetching users:", err);
+    }
+  }
+
+  //Hide matches that are already in a convo
+  const visibleMatches = matches.filter(
+    (m) => !conversationEmails.includes(m.email)
+  );
+
 
   return (
     <div className="min-h-screen mesh-bg text-[#C1CFFB] flex flex-col">   
@@ -156,7 +279,7 @@ async function fetchMatches(userId: string) {
         </div>
       </header>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 px-6 mb-8">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 px-30 mb-3">
         {/* Avatar card */}
         <div className="bg-[#1f2235]/90 p-4 rounded-xl shadow border border-white/50 flex items-center gap-4">
           <div className="h-12 w-12 rounded-full bg-[#c1cffb] flex items-center justify-center text-black font-bold text-2xl">
@@ -172,27 +295,14 @@ async function fetchMatches(userId: string) {
         <div className="bg-[#1f2235]/90 p-4 rounded-xl shadow border border-white/50">
           <h2 className="font-semibold text-2xl mb-2">Notifications</h2>
           <ul className="text-base text-gray-200 space-y-2">
-            <li>🔔 You have {matches.length} new matches</li>
+            <li>🔔 You have {visibleMatches.length} new matches</li>
             <li>🔔 You have {unreadCount} unread messages</li> {/*  could change to # of messages*/}
             <li>🔔 Your profile is 80% complete</li>
           </ul>
         </div>
 
-        {/* Message Board card */}
-        <div className="bg-[#1f2235]/90 p-4 rounded-xl shadow border border-white/50">
-          <h2 className="font-semibold text-2xl mb-2">Message Board</h2>
-          <p className="text-base text-gray-200 mb-3">
-            Ask questions and talk with others.
-          </p>
-          <Link 
-                 href="/messages"
-                 className="bg-[#c1cffb] px-4 py-2 rounded-lg text-base text-black inline-block hover:bg-[#b6c4f5] shadow transition">
-                  Message
-                </Link>
-        </div>
-
         {/* Edit Profile card */}
-        <div className="bg-[#1f2235]/90 p-4 rounded-xl shadow border border-white/50">
+        <div className="bg-[#1f2235]/90 p-4 rounded-xl shadow border border-white/50 ">
           <h2 className="font-semibold text-2xl mb-2">Edit Profile</h2>
           <p className="text-base text-gray-200 mb-3">Update your info.</p>
           <Link
@@ -204,75 +314,136 @@ async function fetchMatches(userId: string) {
         </div>
       </div>
 
-      <div className="px-6 mb-4">
-        <div className="bg-[#1f2235]/90 p-4 rounded-xl shadow border border-white/50">
-          <h2 className="font-semibold text-3xl mb-3">Your Matches</h2>
+      {/*  ROW 2: Matches and Conversations */}
+    <div className="grid grid-cols-1 lg:grid-cols-2 gap-30 px-30 mb-6">
 
-          {matches.length === 0 && (
-            <p className="text-[#c1cffb] text-lg">No matches yet.</p>
-          )}
+      {/* Matches List */}
+      <div className="bg-[#1f2235]/90 p-4 rounded-xl shadow border border-white/50">
+        <h2 className="font-semibold text-3xl mb-3">Your Matches</h2>
 
-          <div className="space-y-4">
-            {matches.map((m) => (
-              <div
-                key={m.email}
-                className="bg-[#1f2235]/90 p-4 rounded-xl shadow border border-white/50"
-              >
-                {/* Top row: Name, Major, Similarities, Message button */}
-                <div className="flex items-start justify-between mb-3">
-                  <div className="flex-1">
-                    <p className="font-semibold text-lg text-[#C1CFFB]">{m.name}</p>
-                    <p className="text-base text-gray-400">{m.major}</p>
-                    <p className="text-sm text-gray-300 mt-1">
-                      {m.similarities} profile similarities
-                    </p>
-                  </div>
-                  <Link 
-                    href={`/messages?with=${encodeURIComponent(m.email)}`}
-                    className="text-black bg-[#C1CFFB] px-3 py-1.5 rounded-lg text-sm font-medium hover:bg-[#b3a0ff] whitespace-nowrap ml-4"
-                  >
-                    Message
-                  </Link>
+        {visibleMatches.length === 0 && (
+          <p className="text-[#c1cffb] text-lg">
+            No matches yet.
+          </p>
+        )}
+
+        <div className="space-y-4 max-h-[450px] overflow-y-auto pr-2">
+          {visibleMatches.map((m) => (
+            <div
+              key={m.email}
+              className="bg-[#1f2235]/90 p-4 rounded-xl shadow border border-white/50"
+            >
+              {/* Top row: Name, Major, Similarities, Message button */}
+              <div className="flex items-start justify-between mb-3">
+                <div className="flex-1">
+                  <p className="font-semibold text-lg text-[#C1CFFB]">
+                    {m.name}
+                  </p>
+                  <p className="text-base text-gray-400">{m.major}</p>
+                  <p className="text-sm text-gray-300 mt-1">
+                    {m.similarities} profile similarities
+                  </p>
                 </div>
-
-                {/* Study Methods Tags */}
-                {m.study_methods && m.study_methods.length > 0 && (
-                  <div className="mb-2">
-                    <p className="text-xs text-gray-400 mb-1">Study Methods:</p>
-                    <div className="flex flex-wrap gap-1">
-                      {m.study_methods.map((method) => (
-                        <span
-                          key={method}
-                          className="inline-block bg-[#C1CFFB]/20 text-[#C1CFFB] px-2 py-1 rounded text-xs font-medium border border-[#C1CFFB]/40"
-                        >
-                          {method}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {/* Environment Tags */}
-                {m.environment && m.environment.length > 0 && (
-                  <div>
-                    <p className="text-xs text-gray-400 mb-1">Study Environment:</p>
-                    <div className="flex flex-wrap gap-1">
-                      {m.environment.map((env) => (
-                        <span
-                          key={env}
-                          className="inline-block bg-[#b3a0ff]/20 text-[#b3a0ff] px-2 py-1 rounded text-xs font-medium border border-[#b3a0ff]/40"
-                        >
-                          {env}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                )}
+                <Link
+                  href={`/messages?with=${encodeURIComponent(m.email)}`}
+                  className="text-black bg-[#C1CFFB] px-3 py-1.5 rounded-lg text-sm font-medium hover:bg-[#b3a0ff] whitespace-nowrap ml-4"
+                >
+                  Message
+                </Link>
               </div>
-            ))}
-          </div>
+
+              {/* Study Methods Tags */}
+              {m.study_methods && m.study_methods.length > 0 && (
+                <div className="mb-2">
+                  <p className="text-xs text-gray-400 mb-1">Study Methods:</p>
+                  <div className="flex flex-wrap gap-1">
+                    {m.study_methods.map((method) => (
+                      <span
+                        key={method}
+                        className="inline-block bg-[#C1CFFB]/20 text-[#C1CFFB] px-2 py-1 rounded text-xs font-medium border border-[#C1CFFB]/40"
+                      >
+                        {method}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Environment Tags */}
+              {m.environment && m.environment.length > 0 && (
+                <div>
+                  <p className="text-xs text-gray-400 mb-1">
+                    Study Environment:
+                  </p>
+                  <div className="flex flex-wrap gap-1">
+                    {m.environment.map((env) => (
+                      <span
+                        key={env}
+                        className="inline-block bg-[#b3a0ff]/20 text-[#b3a0ff] px-2 py-1 rounded text-xs font-medium border border-[#b3a0ff]/40"
+                      >
+                        {env}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          ))}
         </div>
       </div>
+
+      
+      {/* Conversations List */}
+        <div className="bg-[#1f2235]/90 p-4 rounded-xl shadow border border-white/50 h-fit">
+          <h2 className="font-semibold text-2xl mb-2">Your Conversations</h2>
+          {conversations.length === 0 ? (
+            <p className="text-sm text-gray-300">
+              No conversations yet. Start one from your matches.
+            </p>
+          ) : (
+            <ul className="space-y-3 text-sm max-h-[450px] overflow-y-auto pr-2">
+              {conversations.map((c) => {
+                const fullName = getNameFromEmail(c.otherEmail, users);
+                const initial = fullName.charAt(0).toUpperCase();
+
+                return (
+                  <li key={c.otherEmail}>
+                    <Link
+                      href={`/messages?with=${encodeURIComponent(
+                        c.otherEmail
+                      )}`}
+                      className="flex items-center justify-between bg-[#1f2235]/90 border border-white/40 rounded-xl px-3 py-2 hover:bg-[#2a2d45] transition"
+                    >
+                      {/* Left: avatar + name/email */}
+                      <div className="flex items-center gap-3">
+                        <div className="h-10 w-10 rounded-full bg-[#c1cffb] flex items-center justify-center text-black font-bold text-lg">
+                          {initial}
+                        </div>
+                        <div className="text-left">
+                          <p className="font-semibold text-base text-[#c1cffb]">
+                            {fullName}
+                          </p>
+                          <p className="text-xs text-gray-400">
+                            {c.otherEmail}
+                          </p>
+                        </div>
+                      </div>
+
+                      {/* Right: unread badge */}
+                      {c.unreadCount > 0 && (
+                        <span className="text-xs font-semibold bg-[#c1cffb] text-black px-2 py-1 rounded-full">
+                          {c.unreadCount} new
+                        </span>
+                      )}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+
+        )}
+      </div>
+    </div>
 
       {/* ROW 3: STUDY RESOURCES + WEEKLY GOAL + PLAYLIST */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 px-6 pb-4">
