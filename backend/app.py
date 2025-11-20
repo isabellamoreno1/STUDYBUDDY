@@ -186,7 +186,7 @@ def update_classes():
     users_collection.update_one({"_id": ObjectId(user_id)}, {"$set": {"classes": classes}})
     return jsonify({"message": "Classes updated successfully!"}), 200
 
-# Update preferences (study_methods / collab / environment)
+# ===== UPDATED: Update preferences (study_methods / collab / environment / zodiac / mbti) =====
 @app.route("/update-preferences", methods=["POST", "OPTIONS"])
 @cross_origin(origins=["http://localhost:3000"])
 def update_preferences():
@@ -205,6 +205,12 @@ def update_preferences():
         update["collab"] = data["collab"]
     if isinstance(data.get("environment"), list):
         update["environment"] = data["environment"]
+    
+    # ===== NEW: Handle zodiac and mbti =====
+    if "zodiac" in data:
+        update["zodiac"] = data["zodiac"]
+    if "mbti" in data:
+        update["mbti"] = data["mbti"]
 
     if not update:
         return jsonify({"error": "Nothing to update"}), 400
@@ -247,6 +253,8 @@ def get_matches():
             "classes": u.get("classes", []),
             "study_methods": u.get("study_methods", []),
             "environment": u.get("environment", []),
+            "zodiac": u.get("zodiac", ""),
+            "mbti": u.get("mbti", ""),
         } for u in potential]
 
         ranked = rank_candidates(me, candidates, limit=50)
@@ -261,6 +269,8 @@ def get_matches():
                     "major": ui["major"],
                     "study_methods": ui.get("study_methods", []),
                     "environment": ui.get("environment", []),
+                    "zodiac": ui.get("zodiac", ""),
+                    "mbti": ui.get("mbti", ""),
                     "similarities": s["similarities"],  # count only
                 })
 
@@ -291,7 +301,9 @@ def get_user(user_id):
             "major": user.get("major", ""),
             "classes": user.get("classes", []),
             "study_methods": user.get("study_methods", []),
-            "environment": user.get("environment", [])
+            "environment": user.get("environment", []),
+            "zodiac": user.get("zodiac", ""),  # ===== NEW =====
+            "mbti": user.get("mbti", ""),      # ===== NEW =====
         }), 200
     except Exception as e:
         return jsonify({"error": str(e)}), 500
