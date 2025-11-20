@@ -439,9 +439,6 @@ export default function DashboardPage() {
                           <p className="font-semibold text-base text-[#c1cffb]">
                             {fullName}
                           </p>
-                          <p className="text-xs text-gray-400">
-                            {c.otherEmail}
-                          </p>
                         </div>
                       </div>
 
