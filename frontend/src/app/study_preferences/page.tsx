@@ -73,7 +73,7 @@ export default function Study_Preferences() {
 
     return (
         <div className="min-h-screen mesh-bg text-[#C1CFFB] grid items-center justify-center">
-            <section className = "max-w-3xl w-full bg-black px-6 py-16 text-center rounded-xl shadow-xl/30 ">
+            <section className = "max-w-3xl w-full bg-[#1f2235] px-6 py-16 text-center rounded-xl shadow-xl/30 ">
                 <h1 className= "text-4xl font-extrabold mb-8">
                     What type of study environment do you prefer?
                 </h1>
