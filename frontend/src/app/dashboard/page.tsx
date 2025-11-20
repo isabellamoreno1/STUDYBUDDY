@@ -331,7 +331,6 @@ async function fetchMatches(userId: string) {
           <ul className="text-base text-gray-200 space-y-2">
             <li>🔔 You have {visibleMatches.length} new matches</li>
             <li>🔔 You have {unreadCount} unread messages</li> {/*  could change to # of messages*/}
-            <li>🔔 Your profile is 80% complete</li>
           </ul>
         </div>
 

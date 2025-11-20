@@ -88,7 +88,7 @@ export default function Study_Preferences() {
                                 checked = {selected.includes(env)}
                                 onChange={()=> handleCheckBox(env)}
                                 className = "w-8 h-8 border border-[#C1CFFB]/50 rounded focus:ring-2 focus:ring-[#C1CFFB]"/>
-                            <span className="text-2xl font-mediu text-[#C1CFFB]">{env}</span>
+                            <span className="text-2xl font-medium text-[#C1CFFB]">{env}</span>
                         </label>
                     ))}
                     </div>

@@ -53,14 +53,14 @@ export default function StudyMethodsPage() {
         <form onSubmit={handleNext} className="grid gap-5 text-left">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {METHODS.map((m) => (
-              <label key={m} className="flex items-center space-x-4">
+              <label key={m} className="flex items-center space-x-7">
                 <input
                   type="checkbox"
                   checked={selected.includes(m)}
                   onChange={() => toggle(m)}
-                  className="w-6 h-6 border border-[#C1CFFB]/50 rounded focus:ring-2 focus:ring-[#C1CFFB]"
+                  className="w-8 h-8 border border-[#C1CFFB]/50 rounded focus:ring-2 focus:ring-[#C1CFFB]"
                 />
-                <span className="text-xl font-medium text-[#C1CFFB]">{m}</span>
+                <span className="text-2xl font-medium text-[#C1CFFB]">{m}</span>
               </label>
             ))}
           </div>
