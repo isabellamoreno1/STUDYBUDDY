@@ -47,7 +47,7 @@ export default function StudyMethodsPage() {
 
   return (
     <div className="min-h-screen mesh-bg text-[#C1CFFB] grid items-center justify-center">
-      <section className="max-w-3xl w-full bg-black px-6 py-16 text-center rounded-xl shadow-xl/30">
+      <section className="w-full max-w-3xl rounded-3xl bg-black/70 border border-white/10 px-8 py-16 text-center shadow-2xl backdrop-blur">
         <h1 className="text-4xl font-extrabold mb-8">What study methods do you use?</h1>
 
         <form onSubmit={handleNext} className="grid gap-5 text-left">

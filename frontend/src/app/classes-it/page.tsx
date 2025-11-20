@@ -118,7 +118,7 @@ export default function ClassSelectPage() {
         // ===== REMOVED: alert("Classes saved successfully!"); =====
         userData.classes = classLabels;
         localStorage.setItem("user", JSON.stringify(userData));
-        window.location.href = "/study-methods";
+        // ===== FIXED: Removed window.location.href - Link component handles navigation =====
       } else {
         alert(data.error || "Failed to save classes");
       }
@@ -151,7 +151,7 @@ const customStyles = {
     color: "black",
     fontWeight: 500,
   }),
-  // the “x” on each pill
+  // the "x" on each pill
   multiValueRemove: (base: any) => ({
     ...base,
     color: "black",

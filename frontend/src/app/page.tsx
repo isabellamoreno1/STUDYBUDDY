@@ -4,9 +4,9 @@ import Link from "next/link";
 export default function Home() {
 
   return (
-    <div className="min-h-screen mesh-bg text-[#C1CFFB] grid items-center justify-center">
+    <div className="min-h-screen mesh-bg text-[#C1CFFB] grid items-center justify-center px-4 py-10">
 
-      <section className= "max-w-3xl w-full bg-BlackLite px-6 py-16 text-center rounded-xl shadow-xl/30 ">
+      <section className="w-full max-w-3xl rounded-3xl bg-black/70 border border-white/10 px-8 py-16 text-center shadow-2xl backdrop-blur">
 
         <h1 className= "text-4xl md:text-6xl font-extrabold text-center mb-6">
           Get Ready to Elevate your Grades!
