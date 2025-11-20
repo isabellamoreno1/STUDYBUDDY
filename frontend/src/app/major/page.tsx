@@ -37,7 +37,7 @@ export default function MajorPage() {
           })
         });
 
-        // Navigate to next page
+        //next page
         router.push(route);
       }
     
