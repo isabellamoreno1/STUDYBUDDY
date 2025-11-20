@@ -170,13 +170,6 @@ const customStyles = {
         >
           Save Class
         </button>
-        <button
-          className = "mt-8 bg-[#C1CFFB] text-black font-semibold px-6 py-3 hover:bg-black hover:text-[#C1CFFB] rounded-xl transition"
-          onClick={clearAll}
-          disabled={selection.length === 0}
-          >
-            Clear all
-        </button>
 
         <Link href = "/study-methods">
           <button 
