@@ -56,11 +56,6 @@ export default function MajorPage() {
       router.push(route); // still go forward
     }
   }
-
-        //next page
-        router.push(route);
-      }
-    
   
   return (
     <div className="min-h-screen mesh-bg text-[#C1CFFB] grid items-center justify-center">
