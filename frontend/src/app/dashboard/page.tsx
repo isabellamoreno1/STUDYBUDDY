@@ -97,6 +97,10 @@ export default function DashboardPage() {
   const [conversations, setConversations] = useState<ConversationSummary[]>([]);
   const [users, setUsers] = useState<UserApi[]>([]);
 
+  const [goals, setGoals] = useState<{ text: string; completed: boolean }[]>([]);
+  const [newGoal, setNewGoal] = useState("");
+
+
   useEffect(() => {
     const user = JSON.parse(localStorage.getItem("user") || "{}");
     setUserData(user);
@@ -267,10 +271,39 @@ export default function DashboardPage() {
     (m) => !conversationEmails.includes(m.email)
   );
 
+  
+  useEffect(() => {
+    const savedGoals = localStorage.getItem("weeklyGoals");
+    if (savedGoals) setGoals(JSON.parse(savedGoals));
+  }, []);
+
+  useEffect(() => {
+    localStorage.setItem("weeklyGoals", JSON.stringify(goals));
+  }, [goals]);
+
+  function addGoal() {
+    if (!newGoal.trim()) return;
+  
+    setGoals([...goals, { text: newGoal.trim(), completed: false }]);
+    setNewGoal("");
+  }
+  
+  function toggleGoal(index: number) {
+    const updated = [...goals];
+    updated[index].completed = !updated[index].completed;
+    setGoals(updated);
+  }
+  
+  function removeGoal(index: number) {
+    const updated = [...goals];
+    updated.splice(index, 1);
+    setGoals(updated);
+  }
+
   return (
     <div className="min-h-screen mesh-bg text-[#C1CFFB] flex flex-col">
       <header className="flex justify-center">
-        <div className="w-full mt-4 max-w-5xl bg-black/60 border border-white/20 rounded-3xl shadow-2xl px-8 py-6 text-center backdrop-blur">
+        <div className="w-full mt-4 max-w-5xl bg-[#1f2235]/90 border border-white/20 rounded-3xl shadow-2xl px-8 py-6 text-center backdrop-blur">
           <h1 className="text-3xl text-[#c1cffb] md:text-6xl font-extrabold tracking-tight text-center">
             Welcome back!
           </h1>
@@ -280,7 +313,7 @@ export default function DashboardPage() {
       {/* ROW 1 */}
       <div className="mt-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 px-6">
         {/* Avatar card */}
-        <div className="bg-black/60 border border-white/15 rounded-3xl shadow-2xl p-4 flex items-center gap-4 backdrop-blur">
+        <div className="bg-[#1f2235]/90 border border-white/15 rounded-3xl shadow-2xl p-4 flex items-center gap-4 backdrop-blur">
           <div className="h-12 w-12 rounded-full bg-[#c1cffb] flex items-center justify-center text-black font-bold text-2xl">
             {userData.firstName?.[0]?.toUpperCase() || "U"}
           </div>
@@ -306,7 +339,7 @@ export default function DashboardPage() {
         </div>
 
         {/* Notifications */}
-        <div className="bg-black/60 border border-white/15 rounded-3xl shadow-2xl p-4 backdrop-blur">
+        <div className="bg-[#1f2235]/90 border border-white/15 rounded-3xl shadow-2xl p-4 backdrop-blur">
           <h2 className="font-semibold text-2xl mb-2">Notifications</h2>
           <ul className="text-base text-gray-200 space-y-2">
             <li>🔔 You have {visibleMatches.length} new matches</li>
@@ -315,7 +348,7 @@ export default function DashboardPage() {
         </div>
 
         {/* Edit Profile */}
-        <div className="bg-black/60 border border-white/15 rounded-3xl shadow-2xl p-4 backdrop-blur">
+        <div className="bg-[#1f2235]/90 border border-white/15 rounded-3xl shadow-2xl p-4 backdrop-blur">
           <h2 className="font-semibold text-2xl mb-2">Profile & Settings</h2>
           <p className="text-base text-gray-200 mb-3">
             Update your classes, major, and preferences
@@ -332,7 +365,7 @@ export default function DashboardPage() {
       {/* ROW 2: Matches + Conversations */}
       <div className="mt-6 grid grid-cols-1 lg:grid-cols-2 gap-6 px-6 mb-6">
         {/* Matches List */}
-        <div className="bg-black/60 border border-white/15 rounded-3xl shadow-2xl p-4 h-[600px] flex flex-col backdrop-blur">
+        <div className="bg-[#1f2235]/90 border border-white/15 rounded-3xl shadow-2xl p-4 h-[600px] flex flex-col backdrop-blur">
           <h2 className="font-semibold text-3xl mb-3">Your Matches</h2>
 
           {visibleMatches.length === 0 && (
@@ -411,7 +444,7 @@ export default function DashboardPage() {
         </div>
 
         {/* Conversations List */}
-        <div className="bg-black/60 border border-white/15 rounded-3xl shadow-2xl p-4 h-[600px] flex flex-col backdrop-blur">
+        <div className="bg-[#1f2235]/90 border border-white/15 rounded-3xl shadow-2xl p-4 h-[600px] flex flex-col backdrop-blur">
           <h2 className="font-semibold text-2xl mb-2">Your Conversations</h2>
           {conversations.length === 0 ? (
             <p className="text-sm text-gray-300">
@@ -458,7 +491,7 @@ export default function DashboardPage() {
 
       {/* ROW 3 */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 px-6 pb-6">
-        <div className="bg-black/60 border border-white/15 rounded-3xl shadow-2xl p-4 flex flex-col items-center justify-center text-center h-40 backdrop-blur">
+        <div className="bg-[#1f2235]/90 border border-white/15 rounded-3xl shadow-2xl p-4 flex flex-col items-center justify-center text-center h-40 backdrop-blur">
           <h3 className="font-semibold text-2xl mb-2">Study Resources</h3>
           <ul className="text-base text-gray-200 space-y-2">
             <li>
@@ -482,15 +515,57 @@ export default function DashboardPage() {
           </ul>
         </div>
 
-        <div className="bg-black/60 border border-white/15 rounded-3xl shadow-2xl p-4 flex flex-col items-center justify-center text-center h-40 backdrop-blur">
-          <h3 className="font-semibold text-2xl mb-3">Weekly Goal</h3>
-          <p className="text-base text-gray-200 mb-2">120 / 300 minutes</p>
-          <div className="w-full h-3 bg-gray-600/60 rounded-full overflow-hidden">
-            <div className="h-full bg-[#c1cffb] w-[40%]" />
-          </div>
-        </div>
+        <div className="bg-[#1f2235]/90 p-4 rounded-xl shadow border border-white/50 flex flex-col text-center h-auto">
+      <h3 className="font-semibold text-2xl mb-3">Weekly Study Goals</h3>
 
-        <div className="bg-black/60 border border-white/15 rounded-3xl shadow-2xl p-4 flex flex-col items-center justify-center text-center h-40 backdrop-blur">
+      <div className="space-y-2 mb-4">
+        {goals.map((goalItem, index) => (
+        <div
+          key={index}
+          className="flex items-center justify-between bg-[#2a2d3e] px-3 py-2 rounded-lg"
+        >
+        <label className="flex items-center gap-2 text-left w-full">
+          <input
+            type="checkbox"
+            checked={goalItem.completed}
+            onChange={() => toggleGoal(index)}
+            className="h-5 w-5 rounded border-gray-400"
+          />
+          <span className={`${goalItem.completed ? "line-through text-gray-400" : ""}`}>
+            {goalItem.text}
+          </span>
+        </label>
+
+        <button
+          onClick={() => removeGoal(index)}
+          className="text-red-400 hover:text-red-300 ml-3"
+        >
+          ×
+        </button>
+      </div>
+    ))}
+  </div>
+
+    {/* Add New Goal */}
+    <div className="flex gap-2">
+      <input
+        type="text"
+        placeholder="Add new study goal..."
+        className="w-full bg-[#2a2d3e] text-white px-3 py-2 rounded-lg"
+        value={newGoal}
+        onChange={(e) => setNewGoal(e.target.value)}
+      />
+
+      <button
+        onClick={addGoal}
+        className="bg-[#c1cffb] text-black px-4 py-2 rounded-lg font-medium hover:bg-[#b6c4f5]"
+      >
+        Add
+      </button>
+    </div>
+  </div>
+
+        <div className="bg-[#1f2235]/90 border border-white/15 rounded-3xl shadow-2xl p-4 flex flex-col items-center justify-center text-center h-40 backdrop-blur">
           <h3 className="font-semibold text-2xl mb-2">Study Playlist</h3>
           <p className="text-base text-gray-200 mb-3">
             LoFi Beats for Studying
