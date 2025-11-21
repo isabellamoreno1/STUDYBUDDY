@@ -270,7 +270,7 @@ export default function DashboardPage() {
   return (
     <div className="min-h-screen mesh-bg text-[#C1CFFB] flex flex-col">
       <header className="flex justify-center">
-        <div className="w-full mt-4 max-w-5xl bg-black/60 border border-white/20 rounded-3xl shadow-2xl px-8 py-6 text-center backdrop-blur">
+        <div className="w-full mt-4 max-w-5xl bg-[#1f22] border border-white/20 rounded-3xl shadow-2xl px-8 py-6 text-center backdrop-blur">
           <h1 className="text-3xl text-[#c1cffb] md:text-6xl font-extrabold tracking-tight text-center">
             Welcome back!
           </h1>

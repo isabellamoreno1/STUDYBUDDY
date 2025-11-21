@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
+
 const MAJORS = [
   "Computer Science",
   "Computer Engineering",
