@@ -59,11 +59,11 @@ export default function MajorPage() {
   
   return (
     <div className="min-h-screen mesh-bg text-[#C1CFFB] grid items-center justify-center">
-      <section className="w-full max-w-3xl rounded-3xl bg-black/70 border border-white/10 px-8 py-16 text-center shadow-2xl backdrop-blur">
-        <h1 className="text-4xl font-extrabold mb-8">
+      <section className="max-w-3xl w-full bg-[#1f2235] px-16 py-16 text-center rounded-xl shadow-xl/30 ">
+        <h1 className="text-4xl md:text-5xl font-extrabold text-center mb-6">
           What is your major?
         </h1>
-
+        
         <form onSubmit={handleNext} className="mt-8 space-y-8">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-left">
             {MAJORS.map((m) => (

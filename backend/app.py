@@ -30,9 +30,9 @@ CORS(
 )
 
 # Mongo
-MONGO_URI = getenv("MONGODB_URI")  # set in .env
+MONGO_URI = getenv("MONGO_URI")  # set in .env
 myclient = MongoClient(MONGO_URI)
-mydb = myclient["StudyBuddies"]
+mydb = myclient["StudyBuddy"]
 mydb.command("ping")
 users_collection = mydb["users"]
 users_collection.create_index("email", unique=True)
