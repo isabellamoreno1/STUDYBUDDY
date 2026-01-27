@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useState} from "react";
 import Select, { MultiValue } from "react-select";
+import { StylesConfig } from "react-select";
 
 type Course = {
   id: string;
@@ -112,26 +113,26 @@ export default function ClassSelectPage() {
   }
 
   // Make selected options + pills use purple color
-const customStyles = {
+const customStyles: StylesConfig<Option, true> = {
   // each row in the dropdown
-  option: (base: any, state: any) => ({
+  option: (base, state) => ({
     ...base,
     backgroundColor: state.isSelected ? "#C1CFFB" : "white",
     color: "black",
   }),
   // the little tags/pills that show what you picked
-  multiValue: (base: any) => ({
+  multiValue: (base) => ({
     ...base,
     backgroundColor: "#C1CFFB",
   }),
   // text inside each pill
-  multiValueLabel: (base: any) => ({
+  multiValueLabel: (base) => ({
     ...base,
     color: "black",
     fontWeight: 500,
   }),
   // the “x” on each pill
-  multiValueRemove: (base: any) => ({
+  multiValueRemove: (base) => ({
     ...base,
     color: "black",
     ":hover": { backgroundColor: "black", color: "#C1CFFB" },
