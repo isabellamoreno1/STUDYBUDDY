@@ -4,8 +4,11 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-
 
 Install Dependencies
 
-run this to install  react-select:
+**run this to install  react-select:
 npm i react-select
+
+**install framer:
+npm install framer-motion
 
 install node.js- https://nodejs.org/en/download
 than

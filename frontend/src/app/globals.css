@@ -16,8 +16,19 @@
     radial-gradient(circle at 70% 85%, rgba(255, 150, 90, 1) 0%, rgba(255, 150, 90, 0.85) 45%, transparent 75%),
     radial-gradient(circle at 70% 35%, rgba(150, 70, 255, 1) 0%, rgba(150, 70, 255, 0.95) 55%, transparent 80%),
     radial-gradient(circle at 50% 35%, rgba(205, 197, 215, 0.4) 0%, rgba(205, 197, 215, 0.25) 35%, transparent 60%);
+}
 
+:root {
+  --font-body: var(--font-inter);
+  --font-heading: var(--font-space);
+}
 
+body {
+  font-family: var(--font-body);
+}
+
+h1, h2, h3 {
+  font-family: var(--font-heading);
 }
 
 
